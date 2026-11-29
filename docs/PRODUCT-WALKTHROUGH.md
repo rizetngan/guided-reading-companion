@@ -2,9 +2,11 @@
 
 **Guided Reading Companion — Read with purpose. Turn knowledge into action.**
 
+[阅读完整中文版图文说明](PRODUCT-WALKTHROUGH.zh-CN.md)
+
 An illustrated introduction to the intended product experience, from a real-world problem to a personalized action plan.
 
-> **Concept stage / 概念阶段**  
+> **Concept stage / 概念阶段**
 > Every interface image in this document is a concept illustration. These visuals communicate the intended layout and interaction model; they are not screenshots of a functioning application.
 
 ![Guided Reading Companion concept overview](../assets/hero-concept.svg)
@@ -32,7 +34,7 @@ The experience is organized around four connected moments. Each stage has a clea
 
 ![Problem entry concept UI](../assets/concept-problem-entry.svg)
 
-**Concept UI · Illustrative only — not a production screenshot.**  
+**Concept UI · Illustrative only — not a production screenshot.**
 **概念界面图 · 仅表达预期体验，不是真实软件截图。**
 
 ### Purpose
@@ -67,7 +69,7 @@ The entry point should reduce the distance between a real problem and a useful p
 
 ![Guided reading concept UI](../assets/concept-guided-reading.svg)
 
-**Concept UI · Illustrative only — not a production screenshot.**  
+**Concept UI · Illustrative only — not a production screenshot.**
 **概念界面图 · 仅表达预期体验，不是真实软件截图。**
 
 ### Purpose
@@ -102,7 +104,7 @@ AI guidance supports the reading; it does not replace the book, dominate the pag
 
 ![Reflection concept UI](../assets/concept-reflection.svg)
 
-**Concept UI · Illustrative only — not a production screenshot.**  
+**Concept UI · Illustrative only — not a production screenshot.**
 **概念界面图 · 仅表达预期体验，不是真实软件截图。**
 
 ### Purpose
@@ -141,7 +143,7 @@ This is reflection, not a quiz. The reader is not graded, forced to answer, or b
 
 ![Action plan concept UI](../assets/concept-action-plan.svg)
 
-**Concept UI · Illustrative only — not a production screenshot.**  
+**Concept UI · Illustrative only — not a production screenshot.**
 **概念界面图 · 仅表达预期体验，不是真实软件截图。**
 
 ### Purpose
@@ -227,5 +229,5 @@ This repository documents the product concept and intended MVP experience. The i
 
 ---
 
-**Guided Reading Companion · 引领式阅读**  
+**Guided Reading Companion · 引领式阅读**
 *Read with purpose. Turn knowledge into action.*
