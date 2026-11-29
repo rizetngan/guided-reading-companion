@@ -169,7 +169,7 @@ This repository is a **public product-design showcase**, not an open-source soft
 
 让书籍原文始终处于核心位置。情境提示和来源注释只在需要时提供帮助，不接管阅读过程。
 
-![引导式阅读概念界面](assets/concept-guided-reading.svg)
+![引领式阅读中文阅读界面概念图](assets/concept-guided-reading-zh.svg)
 
 #### 03 — 先思考，再行动
 
