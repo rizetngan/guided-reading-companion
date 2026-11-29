@@ -26,9 +26,9 @@
 
 A standalone four-stage interactive prototype using original sample reading material; no live AI or file ingestion.
 
-[Demo source](demo/index.html) · [Pages deployment status](https://github.com/rizetngan/guided-reading-companion/actions/workflows/demo-pages.yml)
+[**Live Demo**](https://rizetngan.github.io/guided-reading-companion/) · [Demo source](demo/index.html) · [Pages deployment status](https://github.com/rizetngan/guided-reading-companion/actions/workflows/demo-pages.yml)
 
-To try locally, download the repository and open `demo/index.html` in a modern browser. For online publishing, select GitHub Actions under Settings → Pages; the deployment job provides the live URL after success.
+To try locally, download the repository and open `demo/index.html` in a modern browser. The demo is published through GitHub Pages using GitHub Actions.
 
 
 ## English
