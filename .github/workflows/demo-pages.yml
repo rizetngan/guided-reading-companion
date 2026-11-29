@@ -3,6 +3,9 @@ on:
   push:
     branches: [main]
     paths: ['demo/**', '.github/workflows/demo-pages.yml']
+  pull_request:
+    branches: [main]
+    paths: ['demo/**', '.github/workflows/demo-pages.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -58,6 +61,7 @@ jobs:
           console.log('Validated bilingual entry points, 3 chapters, 9 passages, and all guided branches.');
           NODE
   deploy:
+    if: github.event_name != 'pull_request'
     needs: validate
     runs-on: ubuntu-latest
     environment:
