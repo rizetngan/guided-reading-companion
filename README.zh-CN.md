@@ -20,6 +20,16 @@
 
 ---
 
+
+## 交互演示
+
+四阶段交互原型，使用原创示例阅读材料；不调用实时 AI，不导入书籍。
+
+[查看 Demo 源码](demo/index.html) · [Pages 部署状态](https://github.com/rizetngan/guided-reading-companion/actions/workflows/demo-pages.yml)
+
+本地体验：下载仓库后直接用现代浏览器打开 `demo/index.html`。在线部署需在仓库 Settings → Pages 中选择 GitHub Actions，部署成功后访问对应 Pages 地址。
+
+
 ## 产品定位
 
 大多数阅读工具帮助用户消费更多内容，大多数 AI 助手则直接给出答案。
