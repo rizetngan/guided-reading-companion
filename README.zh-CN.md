@@ -10,6 +10,7 @@
   <img src="https://img.shields.io/badge/项目阶段-产品概念-a65a40?style=flat-square" alt="产品概念">
   <img src="https://img.shields.io/badge/范围-MVP%20设计-5f7c83?style=flat-square" alt="MVP设计">
   <img src="https://img.shields.io/badge/文档-中文版本-8b8173?style=flat-square" alt="中文版本">
+  <img src="https://img.shields.io/badge/内容授权-CC%20BY%204.0-blue.svg" alt="CC BY 4.0 内容授权">
 </p>
 
 <p align="center">
@@ -145,3 +146,8 @@
 *从阅读出发，让知识真正产生行动。*
 
 </p>
+
+
+## 内容授权
+
+原创 README 与文档文字采用 [CC BY 4.0](CONTENT-LICENSE)。产品概念插画、UI 美术、标识、品牌元素及其他原创视觉资产不在该授权范围内，保留所有权利；详见 [ASSET-RIGHTS.md](ASSET-RIGHTS.md)。
