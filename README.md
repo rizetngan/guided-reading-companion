@@ -12,6 +12,7 @@
   <img src="https://img.shields.io/badge/Stage-Product%20Concept-a65a40?style=flat-square" alt="Product concept">
   <img src="https://img.shields.io/badge/Scope-MVP%20Design-5f7c83?style=flat-square" alt="MVP design">
   <img src="https://img.shields.io/badge/Language-English%20%7C%20简体中文-8b8173?style=flat-square" alt="English and Simplified Chinese">
+  <img src="https://img.shields.io/badge/Content-CC%20BY%204.0-blue.svg" alt="CC BY 4.0 content license">
 </p>
 
 <p align="center">
@@ -248,3 +249,8 @@ This repository is a **public product-design showcase**, not an open-source soft
 
 <p align="center"><strong>Guided Reading Companion · 引领式阅读</strong></p>
 <p align="center"><em>Read with purpose. Turn knowledge into action.</em></p>
+
+
+## Content license
+
+Original README and documentation text are licensed under [CC BY 4.0](CONTENT-LICENSE). Product concept illustrations, UI artwork, logos, brand identifiers and other original visual assets are excluded and reserved; see [ASSET-RIGHTS.md](ASSET-RIGHTS.md).
