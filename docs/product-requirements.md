@@ -102,5 +102,3 @@ The product direction prioritizes local-first handling of original book content,
 ## 11. Current status
 
 This repository contains the public product direction and MVP design. It does not yet contain a production implementation. Interface images in the repository are concept illustrations only.
-
-[executed on device: appledeMacBook-Pro.local (3931b947-2b37-4ca8-b3e8-9d8d44e81839)]
