@@ -37,5 +37,3 @@ Treat uploaded books and reader reflections as personal material. Future impleme
 ---
 
 **A useful reading experience is not measured by how much content someone consumes, but by how well they can use what they have read.**
-
-[executed on device: appledeMacBook-Pro.local (3931b947-2b37-4ca8-b3e8-9d8d44e81839)]
