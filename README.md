@@ -1,268 +1,119 @@
-<h1 align="center">Guided Reading Companion · 引领式阅读</h1>
+<h1 align="center">Guided Reading Companion · 引导式阅读</h1>
 
-<p align="center"><strong>Read with purpose. Turn knowledge into action.</strong></p>
-
-<p align="center">Start with a real-world problem. Read the passages that matter. Turn what you learn into a plan that is truly your own.</p>
+<p align="center"><strong>Read your own books. Discover more within.</strong></p>
+<p align="center">Original text first · Contextual choices · A deeper understanding</p>
 
 <p align="center">
-  <img src="assets/hero-concept.svg" alt="Guided Reading Companion — product concept hero" width="100%">
+  <img src="assets/hero-concept.svg" alt="Guided Reading Companion — book-first reading experience" width="100%">
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Stage-Product%20Concept-a65a40?style=flat-square" alt="Product concept">
-  <img src="https://img.shields.io/badge/Scope-MVP%20Design-5f7c83?style=flat-square" alt="MVP design">
-  <img src="https://img.shields.io/badge/Language-English%20%7C%20简体中文-8b8173?style=flat-square" alt="English and Simplified Chinese">
-  <img src="https://img.shields.io/badge/Content-CC%20BY%204.0-blue.svg" alt="CC BY 4.0 content license">
+  <a href="https://rizetngan.github.io/guided-reading-companion/en.html"><strong>▶ Live Demo · English</strong></a>
+  &nbsp;·&nbsp;
+  <a href="https://rizetngan.github.io/guided-reading-companion/"><strong>▶ 在线体验 · 中文</strong></a>
+  &nbsp;·&nbsp;
+  <a href="docs/PRODUCT-WALKTHROUGH.md">Product walkthrough</a>
+  &nbsp;·&nbsp;
+  <a href="README.zh-CN.md">中文版 README</a>
 </p>
 
 <p align="center">
-  <a href="#english">English</a> · <a href="#简体中文">简体中文</a> · <a href="README.zh-CN.md">完整中文版 README</a> · <a href="docs/PRODUCT-WALKTHROUGH.md">Visual Product Walkthrough</a>
+  <img src="https://img.shields.io/badge/Experience-Choice--led%20reading-965c43?style=flat-square" alt="Choice-led reading">
+  <img src="https://img.shields.io/badge/Demo-Bilingual-647467?style=flat-square" alt="Bilingual demo">
+  <img src="https://img.shields.io/badge/Platform-GitHub%20Pages-81766a?style=flat-square" alt="GitHub Pages">
 </p>
 
 ---
 
+## What it is
 
-## Interactive demo
+Guided Reading Companion is a **book-first, choice-led reading experience**. Readers bring their own books. The original text stays at the center; contextual prompts invite readers to explore an idea, compare perspectives, connect a concept to a situation, or follow a related passage.
 
-A standalone four-stage interactive prototype using original sample reading material; no live AI or file ingestion.
+The goal is deeper understanding — **not a generated action plan or task list**.
 
-[**Live Demo**](https://rizetngan.github.io/guided-reading-companion/) · [Demo source](demo/index.html) · [Pages deployment status](https://github.com/rizetngan/guided-reading-companion/actions/workflows/demo-pages.yml)
+## Explore the experience
 
-To try locally, download the repository and open `demo/index.html` in a modern browser. The demo is published through GitHub Pages using GitHub Actions.
+![Five moments in the guided reading journey](assets/reading-journey.svg)
 
-
-## English
-
-### A different way to read
-
-Most reading tools help people consume more content. Most AI assistants give people answers directly.
-
-**Guided Reading Companion starts somewhere else: with a problem the reader is actually trying to solve.**
-
-It helps readers find relevant passages in books they already have, engage with the original text, think through their own response, and shape what they learn into a practical action plan.
-
-It is not another generic book summary. The reader's context, judgment, and decisions stay at the center.
-
-### The experience, in four stages
-
-![Four-stage journey: Problem, Reading, Thinking, Action](assets/reading-journey.svg)
-
-| Stage | Experience |
+| Moment | What happens |
 |---|---|
-| **01 · Problem** | Start with a real situation, not an undefined reading goal. |
-| **02 · Reading** | Find and read the original passages that matter. |
-| **03 · Thinking** | Form an initial view, reflect, and adapt the book's method to the situation. |
-| **04 · Action** | Leave with a personalized plan grounded in the reader's own thinking and source passages. |
+| **01 · My library** | Bring your own EPUB or text-based PDF and resume where you left off. |
+| **02 · Choose a direction** | Explore key ideas, go deeper into a concept, or compare perspectives. |
+| **03 · Read the original text** | Keep the author's words and chapter context in view. |
+| **04 · Choose & explore** | Respond to contextual prompts and follow related passages. |
+| **05 · Reading insights** | Keep key ideas, selected perspectives, highlights, and your reading trail. |
 
-### Explore the concept UI
+## The reader
 
-The following visuals are **concept illustrations** of the intended experience. They are not screenshots of a functioning product.
+![Choice-led original-text reader](assets/concept-guided-reading.svg)
 
-#### 01 — Start with the situation
+**Live demo · Desktop reader**
 
-Describe what is happening, choose a relevant scenario, and set the time available for reading.
+![Actual bilingual demo reader](assets/demo-reader-en.png)
 
-![Problem entry concept UI](assets/concept-problem-entry.svg)
+The screenshot above is captured from the running demo, not a static concept mockup.
 
-#### 02 — Read the original text with guidance
+- The original passage remains the visual focus.
+- One contextual question appears at a meaningful point.
+- Two to four choices open different ways to understand the idea.
+- Feedback is grounded in the passage and suggests related reading.
+- Skip, revisit, change a choice, or hide the guide at any time.
 
-Keep the book at the center. Contextual prompts and source notes support the reader without taking over the reading experience.
+## Reading insights
 
-![Guided reading concept UI](assets/concept-guided-reading.svg)
+![Reading insights concept](assets/concept-reading-insights.svg)
 
-#### 03 — Think before you act
+The session closes with key ideas, perspectives explored, saved passages, and a reading trail. Readers can export a Markdown reading note.
 
-Invite the reader to express an initial approach, consider a focused question, and revise their thinking with help from the source method. This is reflection, not a quiz.
+![Reading insights from the running demo](assets/demo-insights-zh.png)
 
-![Reflection concept UI](assets/concept-reflection.svg)
+There are no scores, rankings, streaks, action plans, or productivity tasks.
 
-#### 04 — Turn insight into an action plan
+## Try the demo
 
-Bring the reader's decisions together with conversation goals, useful language, possible responses, supporting passages, and a reusable method.
+The public demo includes one original sample book, three chapters, nine reading passages, and pre-authored guided prompts. It supports:
 
-![Action plan concept UI](assets/concept-action-plan.svg)
+- Three reading directions.
+- Four interaction types: understanding, perspective comparison, situation connection, and further exploration.
+- Choice feedback and related-passage branches.
+- Chapter navigation and linear reading.
+- Bookmarks, reading trail, and reading insights.
+- Bilingual switching with session state preserved.
+- Markdown reading-note export.
 
-### Product principles
+The demo uses built-in sample material. It does not simulate book upload, call a live AI service, or require an API key.
 
-- **Original text first** — the book remains the primary source.
-- **Problem before content** — the reading route starts from the reader's situation.
-- **Guidance, not interruption** — AI support is contextual and available by choice.
-- **Thinking before answering** — the reader's own judgment is part of the process.
-- **Knowledge into action** — the outcome is a next step the reader can use.
-- **Reader control** — prompts can be skipped; the reader can move at their own pace.
+## Product direction
 
-### Initial MVP direction
+The full product is centered on **the reader's own books**:
 
-| Area | Direction |
-|---|---|
-| Initial audience | People navigating workplace and management challenges |
-| First use case | Preparing for a difficult workplace conversation |
-| Book input | Reader-provided EPUB and text-based PDF |
-| Platform direction | Web / PWA |
-| Intended outcome | A personalized action plan connected to the original passages |
+- EPUB import and reading.
+- Text-based PDF import and reading.
+- Personal library and reading-position persistence.
+- Source-linked contextual prompts and related passages.
+- Reader-controlled bookmarks, notes, export, and deletion.
 
-These are product directions for the planned MVP, not claims about currently implemented software.
+Scanned PDF/OCR, social reading, gamification, cross-book synthesis, and task generation are outside the first MVP.
 
-### Explore the project
+## Run locally
+
+No build step or package installation is required. Clone the repository and open `demo/index.html` or `demo/en.html` in a modern browser. For local testing, serve the repository with any static file server so the shared JavaScript assets load consistently.
+
+## Project documentation
 
 | Document | Description |
 |---|---|
-| [Product walkthrough](docs/PRODUCT-WALKTHROUGH.md) | Illustrated, four-stage explanation of the intended experience |
-| [Product overview](docs/product-requirements.md) | Public product vision, audience, scope, and MVP boundaries |
-| [User flow](docs/user-flow.md) | End-to-end journey and key interaction states |
-| [Design principles](docs/design-principles.md) | The relationship between the reader, source text, and AI guidance |
+| [Product requirements](docs/product-requirements.md) | Vision, book input, interaction model, scope, and success measures |
+| [User flow](docs/user-flow.md) | Library-to-reading-insights journey and interaction states |
+| [Design principles](docs/design-principles.md) | Original-text-first, choice-led, reader-controlled design |
+| [Product walkthrough](docs/PRODUCT-WALKTHROUGH.md) | Illustrated experience overview |
+| [中文产品图文说明](docs/PRODUCT-WALKTHROUGH.zh-CN.md) | 中文体验说明 |
+| [中文产品需求与设计方向](docs/PRODUCT-EXPERIENCE-V2.md) | Detailed Chinese product and implementation direction |
 
-### Installation and usage
+## Current status
 
-**There is no application to install or launch in this repository yet.**
+The bilingual GitHub Pages demo is functional. EPUB/PDF ingestion, a persistent personal library, and live AI guidance remain planned product work and are not represented as implemented features.
 
-This is a public product-design project containing documentation and concept illustrations. It does not currently include an executable application, package, hosted demo, or production API.
+## License
 
-To explore the project:
-
-1. Start with the four-stage overview above.
-2. Open the [visual product walkthrough](docs/PRODUCT-WALKTHROUGH.md) to inspect each concept screen.
-3. Read the product overview, user flow, and design principles for the intended MVP behavior.
-
-### Project status
-
-| Included | Not included |
-|---|---|
-| Product positioning and MVP direction | Production application code |
-| Public product and interaction documentation | Installable build or hosted service |
-| Four concept UI illustrations and a journey diagram | Real product screenshots or hands-on software acceptance |
-| Intended user flow and design principles | Production authentication, payment, or AI service |
-
-### Privacy direction
-
-The product direction prioritizes reader-controlled book input, minimal retention, purpose-limited processing, and user control over personal material. These are design principles for future implementation, not claims that a production privacy system is already in place.
-
-### Repository scope
-
-This repository is a **public product-design showcase**, not an open-source software release. It shares the product vision, intended experience, and MVP direction.
-
----
-
-## 简体中文
-
-### 重新理解阅读：从问题出发，让知识真正产生行动
-
-大多数阅读工具帮助用户消费更多内容，大多数 AI 助手则直接给出答案。
-
-**引领式阅读从用户正在面对的真实问题出发。**
-
-它帮助用户从自己已有的书籍中找到相关原文，围绕原文进行阅读与思考，再把书中的方法结合个人处境，整理成真正可执行的行动方案。
-
-它不是又一个泛泛的全书摘要工具。用户自己的情境、判断和选择始终是整个过程的中心。
-
-### 四个阶段，完成一次有目的的阅读
-
-![引领式阅读四阶段中文产品流程](assets/reading-journey-zh.svg)
-
-| 阶段 | 体验 |
-|---|---|
-| **01 · 问题** | 从正在发生的真实情境开始，而不是先设定一个模糊的阅读目标。 |
-| **02 · 阅读** | 找到与当前问题真正相关的原文，并回到书籍本身。 |
-| **03 · 思考** | 先形成自己的初步判断，再借助书中的方法反思和调整。 |
-| **04 · 行动** | 将个人思考与原文依据整合为一份可执行的行动方案。 |
-
-### 产品界面概念图
-
-以下均为**产品概念界面图**，用于表达预期交互与信息结构，不是真实软件截图，也不代表相关功能已经实现。
-
-#### 01 — 从真实问题开始
-
-描述正在发生的事情，选择相关场景，并确定可用于阅读的时间。
-
-![问题输入概念界面](assets/concept-problem-entry.svg)
-
-#### 02 — 围绕原文展开引导式阅读
-
-让书籍原文始终处于核心位置。情境提示和来源注释只在需要时提供帮助，不接管阅读过程。
-
-![引领式阅读中文阅读界面概念图](assets/concept-guided-reading-zh.svg)
-
-#### 03 — 先思考，再行动
-
-先表达自己的初步想法，再通过聚焦问题和书中的方法调整判断。这是思考过程，不是知识测验。
-
-![独立思考概念界面](assets/concept-reflection.svg)
-
-#### 04 — 把理解转化为行动方案
-
-将用户自己的判断整理为沟通目标、表达方式、可能回应、原文依据和可复用的方法卡。
-
-![行动方案概念界面](assets/concept-action-plan.svg)
-
-### 产品设计原则
-
-- **原文优先：** 书籍是核心依据，摘要和 AI 解释不能替代原文。
-- **问题先于内容：** 从用户的实际处境决定阅读起点。
-- **引导而非打断：** AI 提示轻量、贴合上下文，并由用户主动选择。
-- **先思考再回答：** 用户自己的判断也是阅读成果的一部分。
-- **让知识产生行动：** 最终交付应当是适合当前处境的下一步。
-- **由用户掌控节奏：** 提示可以跳过，阅读不应变成强制闯关。
-
-### 首期 MVP 方向
-
-| 维度 | 规划方向 |
-|---|---|
-| 初始用户 | 面临职场沟通与管理问题的人群 |
-| 首个场景 | 准备一次有难度的职场沟通 |
-| 书籍输入 | 用户提供的 EPUB、文本型 PDF |
-| 平台方向 | Web / PWA |
-| 预期结果 | 一份与原文依据关联的个性化行动方案 |
-
-以上属于规划中的产品方向，不代表当前已有可运行的软件实现。
-
-### 项目文档
-
-| 文档 | 内容 |
-|---|---|
-| [中文 README](README.zh-CN.md) | 独立的中文项目首页与产品介绍 |
-| [中文产品图文说明](docs/PRODUCT-WALKTHROUGH.zh-CN.md) | 中文阅读界面与四阶段体验拆解 |
-| [双语产品图文说明](docs/PRODUCT-WALKTHROUGH.md) | 按四个阶段展示完整产品体验 |
-| [产品概览](docs/product-requirements.md) | 产品愿景、目标用户、范围与 MVP 边界 |
-| [用户流程](docs/user-flow.md) | 从问题输入到行动方案的完整流程 |
-| [设计原则](docs/design-principles.md) | 用户、原文与 AI 引导之间的关系 |
-
-### 安装与使用
-
-**当前仓库尚未包含可安装或启动的应用程序。**
-
-这是一个公开的产品设计项目，目前提供产品文档和界面概念图，不包含可执行应用、安装包、在线演示服务或生产 API。
-
-建议按以下顺序了解项目：
-
-1. 先看上方四阶段产品流程。
-2. 阅读[产品图文说明](docs/PRODUCT-WALKTHROUGH.md)，逐一了解四个界面。
-3. 再阅读产品概览、用户流程与设计原则，理解完整 MVP 方向。
-
-### 当前项目状态
-
-| 已包含 | 尚未包含 |
-|---|---|
-| 产品定位与 MVP 方向 | 正式软件应用代码 |
-| 公开产品与交互文档 | 可安装版本或线上服务 |
-| 中英文界面概念图与双语流程图 | 真实软件截图或实机软件验收 |
-| 预期用户流程与设计原则 | 正式用户认证、支付或 AI 服务 |
-
-### 隐私设计方向
-
-产品规划优先考虑由用户控制书籍输入、尽量减少内容留存、限制数据处理用途，并让用户掌控个人资料。这些是未来实现时应遵循的设计原则，并非当前已经部署的生产级隐私系统。
-
-### 仓库定位
-
-本仓库是一个**公开的产品设计展示项目**，不是开源软件发行版。它展示产品愿景、预期体验与 MVP 方向。
-
----
-
-<p align="center"><strong>Guided Reading Companion · 引领式阅读</strong></p>
-<p align="center"><em>Read with purpose. Turn knowledge into action.</em></p>
-
-
-## Content license
-
-Original README and documentation text are licensed under [CC BY 4.0](CONTENT-LICENSE). Product concept illustrations, UI artwork, logos, brand identifiers and other original visual assets are excluded and reserved; see [ASSET-RIGHTS.md](ASSET-RIGHTS.md).
-
-The CC BY 4.0 grant applies from this revision forward; earlier tags or archived copies are not retroactively relicensed.
+Original documentation text is licensed under [CC BY 4.0](CONTENT-LICENSE). Product concept illustrations, UI artwork, logos, brand identifiers, and other original visual assets are excluded and reserved; see [ASSET-RIGHTS.md](ASSET-RIGHTS.md).
