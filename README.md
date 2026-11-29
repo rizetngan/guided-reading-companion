@@ -15,7 +15,7 @@
 </p>
 
 <p align="center">
-  <a href="#english">English</a> · <a href="#简体中文">简体中文</a> · <a href="docs/PRODUCT-WALKTHROUGH.md">Visual Product Walkthrough</a>
+  <a href="#english">English</a> · <a href="#简体中文">简体中文</a> · <a href="README.zh-CN.md">完整中文版 README</a> · <a href="docs/PRODUCT-WALKTHROUGH.md">Visual Product Walkthrough</a>
 </p>
 
 ---
@@ -146,7 +146,7 @@ This repository is a **public product-design showcase**, not an open-source soft
 
 ### 四个阶段，完成一次有目的的阅读
 
-![问题、阅读、思考、行动四阶段流程](assets/reading-journey.svg)
+![引领式阅读四阶段中文产品流程](assets/reading-journey-zh.svg)
 
 | 阶段 | 体验 |
 |---|---|
@@ -208,7 +208,9 @@ This repository is a **public product-design showcase**, not an open-source soft
 
 | 文档 | 内容 |
 |---|---|
-| [产品图文说明](docs/PRODUCT-WALKTHROUGH.md) | 按四个阶段展示完整产品体验 |
+| [中文 README](README.zh-CN.md) | 独立的中文项目首页与产品介绍 |
+| [中文产品图文说明](docs/PRODUCT-WALKTHROUGH.zh-CN.md) | 中文阅读界面与四阶段体验拆解 |
+| [双语产品图文说明](docs/PRODUCT-WALKTHROUGH.md) | 按四个阶段展示完整产品体验 |
 | [产品概览](docs/product-requirements.md) | 产品愿景、目标用户、范围与 MVP 边界 |
 | [用户流程](docs/user-flow.md) | 从问题输入到行动方案的完整流程 |
 | [设计原则](docs/design-principles.md) | 用户、原文与 AI 引导之间的关系 |
@@ -231,7 +233,7 @@ This repository is a **public product-design showcase**, not an open-source soft
 |---|---|
 | 产品定位与 MVP 方向 | 正式软件应用代码 |
 | 公开产品与交互文档 | 可安装版本或线上服务 |
-| 四张界面概念图与一张流程图 | 真实软件截图或实机软件验收 |
+| 中英文界面概念图与双语流程图 | 真实软件截图或实机软件验收 |
 | 预期用户流程与设计原则 | 正式用户认证、支付或 AI 服务 |
 
 ### 隐私设计方向
