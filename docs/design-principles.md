@@ -1,39 +1,41 @@
-# Design Principles
+# Design Principles — Guided Reading Companion
 
-These principles define the intended relationship between the reader, the original book, and AI guidance.
+## 1. The reader's book comes first
 
-## 1. Original text first
+The reader's own library is the primary source of content. The interface should make importing, resuming, and reading personal books feel natural. Curated platform material is useful for onboarding and demos, not a replacement for reader-owned books.
 
-The book is the primary source. Summaries and AI explanations may support understanding, but should not replace the reader's opportunity to encounter the author's actual words and reasoning.
+## 2. Original text remains the main event
 
-## 2. Problem before content
+The book's actual words, chapter context, and surrounding reasoning stay visually dominant. Summaries and AI explanations are secondary and must remain traceable to the source.
 
-Start from a situation the reader wants to resolve. Use that context to decide which parts of the book are relevant, rather than asking the reader to navigate a large book without a clear starting point.
+## 3. Choice before typing
 
-## 3. Guidance, not interruption
+The main interaction should be a small, clear set of choices. Do not make readers compose a problem statement, reflection, or rewritten answer before they can continue. Optional notes may exist, but they are not the default path.
 
-AI guidance should be contextual, lightweight, and available when requested. It should not take over the page, force a modal interaction, automatically advance the book, or interrupt ordinary reading.
+## 4. Guidance is an invitation, not an interruption
 
-## 4. Thinking before answering
+Prompts appear at meaningful points and stay close to the passage they refer to. They never take over the reader's screen, force a modal, auto-advance the book, or block access to the text.
 
-Where useful, invite the reader to express an initial approach before introducing the source method. Ask what the reader plans to do, not whether they already know the correct answer. This is an invitation to think, never a test.
+## 5. A choice opens a perspective
 
-## 5. Knowledge into action
+A selected option should reveal why that interpretation matters and offer a relevant next passage or a contrasting viewpoint. The goal is to make the reader curious about the source, not to tell them whether they passed a test.
 
-The experience should produce a next step that fits the reader's situation. The final plan should preserve the reader's own decisions and show how relevant source passages informed them.
+## 6. No grading or gamified pressure
 
-## 6. Reader control over completion
+Do not show scores, accuracy rates, rankings, streaks, or task-completion percentages. A reader may skip, change an answer, read linearly, or stop and return later.
 
-The reader can skip a prompt, shorten the route, or ask for a plan directly. The system should optimize for problem clarity and useful action, not for forcing every user through every step.
+## 7. Branches remain understandable
 
-## 7. Traceable source support
+When the experience suggests a different passage, explain the connection and preserve the source location. Always provide a clear route back and a linear-reading alternative.
 
-When a recommendation is based on a book passage, make the source easy to revisit. The reader should be able to inspect the surrounding context rather than relying on an isolated quote or an unexplained AI conclusion.
+## 8. The outcome is understanding
 
-## 8. Privacy by design
+The reading session should leave a useful record of key ideas, selected perspectives, saved source passages, and the route explored. It should not turn the experience into an action-plan or task-generation workflow.
 
-Treat uploaded books and reader reflections as personal material. Future implementation should minimize unnecessary retention, isolate derived personal data, explain any processing required, and provide a clear deletion path.
+## 9. Reader control and privacy
 
----
+Book files, reading position, choices, and highlights are personal material. Prefer local-first storage where practical, minimize server retention, and provide transparent export and deletion controls.
 
-**A useful reading experience is not measured by how much content someone consumes, but by how well they can use what they have read.**
+## 10. Interface restraint
+
+Use typography, reading width, spacing, and subtle source annotations to explain the experience. Avoid persistent instructional paragraphs, redundant labels, decorative progress meters, and unnecessary microcopy.

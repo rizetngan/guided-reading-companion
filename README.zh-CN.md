@@ -1,165 +1,120 @@
-<h1 align="center">引领式阅读 · Guided Reading Companion</h1>
+<h1 align="center">引导式阅读 · Guided Reading Companion</h1>
 
-<p align="center"><strong>从真实问题出发，围绕原文展开引导式阅读，让知识真正产生行动。</strong></p>
+<p align="center"><strong>从自己的书籍出发，读出更深的理解。</strong></p>
+<p align="center">原文优先 · 选择式引导 · 自主探索</p>
 
 <p align="center">
-  <img src="assets/reading-journey-zh.svg" alt="引领式阅读中文产品流程总览" width="100%">
+  <img src="assets/hero-concept.svg" alt="引导式阅读产品主视觉" width="100%">
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/项目阶段-产品概念-a65a40?style=flat-square" alt="产品概念">
-  <img src="https://img.shields.io/badge/范围-MVP%20设计-5f7c83?style=flat-square" alt="MVP设计">
-  <img src="https://img.shields.io/badge/文档-中文版本-8b8173?style=flat-square" alt="中文版本">
-  <img src="https://img.shields.io/badge/内容授权-CC%20BY%204.0-blue.svg" alt="CC BY 4.0 内容授权">
+  <a href="https://rizetngan.github.io/guided-reading-companion/"><strong>▶ 在线体验 · 中文 Demo</strong></a>
+  &nbsp;·&nbsp;
+  <a href="https://rizetngan.github.io/guided-reading-companion/en.html"><strong>▶ Live Demo · English</strong></a>
+  &nbsp;·&nbsp;
+  <a href="docs/PRODUCT-WALKTHROUGH.zh-CN.md">完整产品图文说明</a>
+  &nbsp;·&nbsp;
+  <a href="README.md">English README</a>
 </p>
 
 <p align="center">
-  <a href="README.md">English / 双语首页</a> ·
-  <a href="docs/PRODUCT-WALKTHROUGH.zh-CN.md">完整中文图文说明</a>
+  <img src="https://img.shields.io/badge/体验方式-选择式引导阅读-965c43?style=flat-square" alt="选择式引导阅读">
+  <img src="https://img.shields.io/badge/Demo-中英文双语-647467?style=flat-square" alt="中英文双语">
+  <img src="https://img.shields.io/badge/部署-GitHub%20Pages-81766a?style=flat-square" alt="GitHub Pages">
 </p>
 
 ---
 
-
-## 交互演示
-
-四阶段交互原型，使用原创示例阅读材料；不调用实时 AI，不导入书籍。
-
-[**在线体验**](https://rizetngan.github.io/guided-reading-companion/) · [查看 Demo 源码](demo/index.html) · [Pages 部署状态](https://github.com/rizetngan/guided-reading-companion/actions/workflows/demo-pages.yml)
-
-本地体验：下载仓库后直接用现代浏览器打开 `demo/index.html`。在线版本由 GitHub Actions 自动部署至 GitHub Pages。
-
-
 ## 产品定位
 
-大多数阅读工具帮助用户消费更多内容，大多数 AI 助手则直接给出答案。
+**引导式阅读是一款以用户自己的书籍为中心的交互式阅读工具。**
 
-**引领式阅读从用户正在面对的真实问题出发。**
+用户导入自己的书籍，围绕原文阅读。在关键段落，系统通过轻量选择题帮助用户理解观点、比较不同视角、联系具体情境，并决定接下来想探索什么。
 
-用户先描述自己想解决的事情，系统再从用户提供的书籍中找到相关原文。阅读过程中，AI 在原文旁提供轻量提示，帮助用户理解、联系自身情境并形成初步判断，最后将思考整理为一份可执行的个人行动方案。
+产品的目标是帮助用户形成更深入的理解，而不是生成行动方案或任务清单。
 
-它不是全书摘要工具，也不是替用户做决定的问答机器人。用户自己的处境、判断和选择始终处于中心。
+## 一次完整阅读
 
-## 核心体验：四个阶段
+![引导式阅读流程](assets/reading-journey-zh.svg)
 
-![引领式阅读四阶段产品流程](assets/reading-journey-zh.svg)
-
-| 阶段 | 用户在做什么 | 产品提供什么 |
-|---|---|---|
-| **01 · 问题输入** | 描述正在面对的真实情境 | 明确阅读目标，找到合适的切入点 |
-| **02 · 引导阅读** | 阅读与问题相关的书籍原文 | 原文定位、上下文说明和可选引导提示 |
-| **03 · 独立思考** | 写下初步判断，并结合方法调整 | 聚焦问题，帮助用户把方法联系到自身情境 |
-| **04 · 行动方案** | 确认下一步准备如何行动 | 个性化方案、原文依据和可复用的方法卡 |
-
-## 中文阅读界面
-
-以下为中文界面概念设计，展示阅读主区与辅助引导区如何协同工作。
-
-![引领式阅读中文阅读界面概念图](assets/concept-guided-reading-zh.svg)
-
-**阅读主区**
-- 保留书籍原文的完整阅读节奏。
-- 对当前问题相关的重点内容进行轻量标记。
-- 保留章节位置与前后文语境。
-
-**引导侧栏**
-- 引导提示：围绕当前段落提出值得思考的问题。
-- 上下文说明：解释本段在章节中的作用。
-- 原文关联：展示该段与书中核心方法的关系。
-- 我的想法：记录个人理解，并选择是否加入行动方案。
-
-**关键原则：** AI 提示围绕原文展开，不取代原文；用户可以选择展开、跳过或继续阅读。
-
-## 四个阶段如何衔接
-
-### 01 · 从真实问题开始
-
-用户用自己的语言描述正在面对的事情，例如团队协作分歧、跨部门沟通或一次重要反馈。系统帮助明确本次阅读目标，并从书籍中寻找相关内容。
-
-### 02 · 围绕原文展开引导式阅读
-
-阅读内容以原文为中心。系统解释为什么推荐这一段，并在需要时提供上下文、方法关联和思考提示。用户始终可以自行决定阅读节奏。
-
-### 03 · 先思考，再调整
-
-用户先表达自己的初步判断，再通过书中的方法反思与修正。这不是知识测验，不以答题正确率衡量阅读效果，也不强制完成每一个提示。
-
-### 04 · 形成行动方案
-
-将用户的真实情境、初步判断和调整后的思考整理为行动方案。方案可以包含沟通目标、关键表达、可能回应、执行步骤以及对应的原文依据。
-
-## 产品设计原则
-
-- **原文优先：** 书籍是核心依据，摘要和 AI 解释不能替代原文。
-- **问题先于内容：** 从用户的实际处境决定阅读起点。
-- **引导而非打断：** 提示轻量、贴合上下文，并由用户主动选择。
-- **先思考再回答：** 用户自己的判断是阅读成果的一部分。
-- **让知识产生行动：** 最终结果应具体到可以使用。
-- **由用户掌控节奏：** 允许跳过提示、缩短路线并按自己的节奏阅读。
-
-## 首期 MVP 方向
-
-| 维度 | 规划方向 |
+| 环节 | 用户体验 |
 |---|---|
-| 初始用户 | 面临职场沟通与管理问题的人群 |
-| 首个场景 | 准备一次有难度的职场沟通 |
-| 书籍输入 | 用户提供的 EPUB、文本型 PDF |
-| 平台方向 | Web / PWA |
-| 预期结果 | 一份与原文依据关联的个性化行动方案 |
+| **01 · 我的书架** | 导入自己的 EPUB / 文本型 PDF，或继续上次阅读 |
+| **02 · 选择方向** | 理解核心观点、深入概念或比较不同观点 |
+| **03 · 阅读原文** | 阅读完整段落、章节上下文和重点内容 |
+| **04 · 选择与探索** | 参与引导问题，获得解释并进入相关原文 |
+| **05 · 阅读收获** | 回顾观点、摘录和阅读轨迹 |
 
-以上为产品规划，不代表当前已有可运行的软件实现。
+## 阅读器体验
+
+![选择式引导阅读界面](assets/concept-guided-reading-zh.svg)
+
+**在线 Demo · 实际运行界面**
+
+![桌面端真实阅读界面](assets/demo-reader-zh.png)
+
+![移动端真实阅读界面](assets/demo-reader-mobile-zh.png)
+
+- 原文是阅读主体，引导区域只提供必要帮助。
+- 每次只出现一个核心问题。
+- 通过 2–4 个选项探索不同理解方向。
+- 选择后提供与原文关联的解释和延伸阅读。
+- 随时跳过、返回、修改选择或隐藏引导。
+
+## 阅读收获
+
+![阅读收获概念图](assets/concept-reading-insights.svg)
+
+保存核心观点、探索过的视角、收藏的原文段落和本次阅读轨迹，并可导出 Markdown 阅读札记。
+
+没有分数、排名、连续打卡、行动方案或生产力任务。
+
+## 在线 Demo
+
+当前 Demo 使用内置精选原创材料，包含：
+
+- 1 本示例读物、3 个章节、9 个阅读片段。
+- 3 种阅读方向。
+- 4 类交互：理解选择、观点辨析、情境关联、延伸探索。
+- 选项反馈和相关原文跳转。
+- 章节导航、顺序阅读和自由阅读。
+- 原文收藏、阅读轨迹和阅读收获。
+- 中英文切换并保留当前阅读状态。
+- Markdown 阅读札记导出。
+
+Demo 不模拟书籍上传，不调用实时 AI，也不要求 API Key。
+
+## 正式产品方向
+
+正式产品以**用户自己的书籍**为主要内容来源：
+
+- EPUB 导入与阅读。
+- 文本型 PDF 导入与阅读。
+- 个人书架和阅读位置记忆。
+- 绑定原文位置的引导问题与相关段落。
+- 用户自主控制的收藏、笔记、导出和删除。
+
+扫描版 PDF/OCR、社交阅读、游戏化、跨书知识图谱和行动任务生成不属于首期 MVP。
+
+## 本地运行
+
+无需安装依赖或构建。克隆仓库后，用现代浏览器打开 `demo/index.html` 或 `demo/en.html`。本地调试建议通过任意静态文件服务器访问，以便共享 JS/CSS 资源正常加载。
 
 ## 项目文档
 
 | 文档 | 内容 |
 |---|---|
-| [中文产品图文说明](docs/PRODUCT-WALKTHROUGH.zh-CN.md) | 中文界面与四阶段体验的完整图文说明 |
-| [双语产品图文说明](docs/PRODUCT-WALKTHROUGH.md) | 英文与中文的产品体验说明 |
-| [产品概览](docs/product-requirements.md) | 产品愿景、目标用户、范围与 MVP 边界 |
-| [用户流程](docs/user-flow.md) | 从问题输入到行动方案的完整流程 |
-| [设计原则](docs/design-principles.md) | 用户、原文与 AI 引导之间的关系 |
+| [产品需求](docs/product-requirements.md) | 产品愿景、书籍输入、交互模型、范围和指标 |
+| [用户流程](docs/user-flow.md) | 从个人书架到阅读收获的完整路径 |
+| [设计原则](docs/design-principles.md) | 原文优先、选择式引导和用户掌控 |
+| [中文产品图文说明](docs/PRODUCT-WALKTHROUGH.zh-CN.md) | 中文产品体验和交互拆解 |
+| [英文产品图文说明](docs/PRODUCT-WALKTHROUGH.md) | English product walkthrough |
+| [产品体验 V2 方案](docs/PRODUCT-EXPERIENCE-V2.md) | 正式产品和技术实现方向 |
 
-## 安装与使用
+## 当前状态
 
-**当前仓库尚未包含可安装或启动的应用程序。**
+中英文 GitHub Pages Demo 已实现。EPUB/PDF 解析、持久化个人书架和实时 AI 引导仍属于正式产品后续开发，不代表当前 Demo 已具备这些能力。
 
-本仓库是公开的产品设计展示项目，提供产品文档、用户流程和界面概念图，不包含可执行应用、安装包、在线演示服务或生产 API。
+## 内容与视觉授权
 
-建议按以下顺序了解项目：
-
-1. 浏览上方四阶段产品流程。
-2. 查看中文阅读界面，理解原文与引导侧栏的布局关系。
-3. 阅读[中文产品图文说明](docs/PRODUCT-WALKTHROUGH.zh-CN.md)。
-4. 再查看产品概览、用户流程与设计原则，了解完整 MVP 方向。
-
-## 当前项目状态
-
-| 已包含 | 尚未包含 |
-|---|---|
-| 产品定位与 MVP 方向 | 正式软件应用代码 |
-| 中英文产品图文说明 | 可安装版本或线上服务 |
-| 中文阅读界面与流程概念图 | 真实软件截图或实机软件验收 |
-| 预期用户流程与设计原则 | 正式用户认证、支付或 AI 服务 |
-
-## 仓库定位
-
-本仓库是一个**公开的产品设计展示项目**，不是开源软件发行版。它展示产品愿景、预期体验与 MVP 方向。
-
-所有界面图均为**概念设计图**，用于说明预期界面与交互，不是真实软件截图，也不代表相关功能已经实现。
-
----
-
-<p align="center">
-
-**引领式阅读 · Guided Reading Companion**
-
-*从阅读出发，让知识真正产生行动。*
-
-</p>
-
-
-## 内容授权
-
-原创 README 与文档文字采用 [CC BY 4.0](CONTENT-LICENSE)。产品概念插画、UI 美术、标识、品牌元素及其他原创视觉资产不在该授权范围内，保留所有权利；详见 [ASSET-RIGHTS.md](ASSET-RIGHTS.md)。
-
-本次 CC BY 4.0 授权自当前修订起生效，不追溯授权此前未附带该许可的历史 Tag 或归档副本。
+原创 README 和文档文字采用 [CC BY 4.0](CONTENT-LICENSE)。产品概念插画、UI 美术、标识、品牌元素及其他原创视觉资产不在该授权范围内，保留所有权利；详见 [ASSET-RIGHTS.md](ASSET-RIGHTS.md)。

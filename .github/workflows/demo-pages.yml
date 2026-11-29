@@ -3,6 +3,9 @@ on:
   push:
     branches: [main]
     paths: ['demo/**', '.github/workflows/demo-pages.yml']
+  pull_request:
+    branches: [main]
+    paths: ['demo/**', '.github/workflows/demo-pages.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -12,22 +15,64 @@ concurrency:
   group: pages
   cancel-in-progress: false
 jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Validate JavaScript syntax
+        run: |
+          node --check demo/assets/app.js
+          node --check demo/assets/content.js
+          node --check demo/assets/i18n.js
+      - name: Validate bilingual entry points and reading branches
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const vm = require('node:vm');
+          for (const [file, lang] of [['demo/index.html', 'zh-CN'], ['demo/en.html', 'en']]) {
+            const html = fs.readFileSync(file, 'utf8');
+            if (!html.includes('lang="' + lang + '"')) throw new Error(file + ': wrong language');
+            for (const asset of ['assets/app.css', 'assets/app.js', 'assets/content.js', 'assets/i18n.js']) {
+              if (!html.includes(asset)) throw new Error(file + ': missing ' + asset);
+            }
+          }
+          const context = { window: {} };
+          vm.runInNewContext(fs.readFileSync('demo/assets/content.js', 'utf8'), context);
+          vm.runInNewContext(fs.readFileSync('demo/assets/i18n.js', 'utf8'), context);
+          const book = context.window.GRC_BOOK;
+          const passages = book.chapters.flatMap(chapter => chapter.passages);
+          if (book.chapters.length !== 3 || passages.length !== 9) throw new Error('Expected 3 chapters and 9 passages');
+          const ids = new Set(passages.map(passage => passage.id));
+          for (const passage of passages) {
+            if (!passage.node || passage.node.options.length < 2 || passage.node.options.length > 4) {
+              throw new Error('Invalid guided node: ' + passage.id);
+            }
+            for (const option of passage.node.options) {
+              if (!ids.has(option.next)) throw new Error('Unknown branch target: ' + passage.id + ' -> ' + option.next);
+              for (const field of [passage.title, passage.lead, passage.quote, option.label, option.feedback]) {
+                if (!field.zh || !field.en) throw new Error('Missing bilingual content: ' + passage.id);
+              }
+            }
+          }
+          if (!context.window.GRC_I18N.zh || !context.window.GRC_I18N.en) throw new Error('Missing locale');
+          console.log('Validated bilingual entry points, 3 chapters, 9 passages, and all guided branches.');
+          NODE
   deploy:
+    if: github.event_name != 'pull_request'
+    needs: validate
     runs-on: ubuntu-latest
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
-      - name: Validate demo JavaScript
-        run: |
-          node -e 'for(const f of ["demo/index.html","demo/en.html"]){const s=require("fs").readFileSync(f,"utf8");const m=s.match(/<script>([\s\S]*)<\/script>/);if(!m)throw Error("Missing script: "+f);new Function(m[1]);}'
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
           path: demo
-      - name: Allow Pages artifact metadata to propagate
-        run: sleep 15
       - name: Deploy demo
         id: deployment
         uses: actions/deploy-pages@v4
