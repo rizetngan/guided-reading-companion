@@ -151,3 +151,5 @@
 ## 内容授权
 
 原创 README 与文档文字采用 [CC BY 4.0](CONTENT-LICENSE)。产品概念插画、UI 美术、标识、品牌元素及其他原创视觉资产不在该授权范围内，保留所有权利；详见 [ASSET-RIGHTS.md](ASSET-RIGHTS.md)。
+
+本次 CC BY 4.0 授权自当前修订起生效，不追溯授权此前未附带该许可的历史 Tag 或归档副本。
