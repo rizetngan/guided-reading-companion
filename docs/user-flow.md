@@ -75,5 +75,3 @@ The reader can revisit key passages, leave a personal takeaway or unresolved que
 | Revising | Capture the reader's revised approach in the relevant plan section. |
 | Completed | Present the personalized plan, source links, and method card. |
 | Continue reading | Offer the next relevant chapter or broader book route without pressure. |
-
-[executed on device: appledeMacBook-Pro.local (3931b947-2b37-4ca8-b3e8-9d8d44e81839)]
