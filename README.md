@@ -254,3 +254,5 @@ This repository is a **public product-design showcase**, not an open-source soft
 ## Content license
 
 Original README and documentation text are licensed under [CC BY 4.0](CONTENT-LICENSE). Product concept illustrations, UI artwork, logos, brand identifiers and other original visual assets are excluded and reserved; see [ASSET-RIGHTS.md](ASSET-RIGHTS.md).
+
+The CC BY 4.0 grant applies from this revision forward; earlier tags or archived copies are not retroactively relicensed.
