@@ -70,7 +70,7 @@ The final plan brings together the conversation goal, the other person's perspec
 | Guided reading nodes | Offer optional prompts and explanations beside the original text. |
 | Reader-first reflection | Invite the reader to state an initial approach before seeing the relevant method. |
 | Source-linked evidence | Connect plan recommendations back to the original passage. |
-| Action-plan synthesis | Turn the reader's revised thinking into a personalized action plan. |
+| Action-plan synthesis | Turn the reader's revised thinking into a personalized plan. |
 | Method card | Extract a reusable sequence of steps for future situations. |
 | Whole-book reading route | Allow the reader to continue exploring the book after the immediate problem is addressed. |
 
