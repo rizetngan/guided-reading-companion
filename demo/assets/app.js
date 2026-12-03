@@ -1,47 +1,487 @@
-(function(){
-"use strict";
-const $=(s,r=document)=>r.querySelector(s),esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const KEY="grc-reading-experience-v2",lang=document.documentElement.lang==="en"?"en":"zh",L=window.GRC_I18N[lang],B=window.GRC_BOOK;
-const chapters=B.chapters,all=chapters.flatMap(c=>c.passages.map(p=>({...p,chapterId:c.id,chapterTitle:c.title[lang]}))),byId=Object.fromEntries(all.map(p=>[p.id,p]));
-const defaults={screen:"library",path:"core",passage:"p1",visited:[],answers:{},bookmarks:[],guide:true};
-let state={...defaults};
-try{const old=JSON.parse(localStorage.getItem(KEY)||"null");if(old&&typeof old==="object")state={...defaults,...old}}catch{}
-if(!["library","reader","insights"].includes(state.screen))state.screen="library";
-if(!byId[state.passage])state.passage="p1";
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(state))}catch{}};
-const tr=x=>x?.[lang]||"";
-let noticeTimer;
-function passage(id){return byId[id]||all[0]}
-function markVisited(id){if(!state.visited.includes(id))state.visited.push(id);state.passage=id;save()}
-function toast(msg){const el=$("#toast");if(!el)return;el.textContent=msg;el.classList.add("show");clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>el.classList.remove("show"),1800)}
-function progress(){return Math.round(new Set(state.visited).size/all.length*100)}
-function cover(){return '<div class="book-art" aria-hidden="true"><div class="art-arch"></div><div class="art-sun"></div><div class="art-line"></div><div class="art-title">COMMUNICATION<br>& UNDERSTANDING</div><div class="art-foot">A READING JOURNEY</div></div>'}
-function header(){return '<header class="topbar"><a class="brand" href="#" data-action="library"><span class="brand-symbol">gr</span><span>'+L.brand+'</span></a><div class="top-actions"><span class="top-context">'+(state.screen==="library"?L.library:state.screen==="insights"?L.insights:L.demo)+'</span>'+(state.screen==="reader"?'<button class="top-reset" data-action="restart">'+L.restart+'</button>':'')+'<div class="lang-switch"><a href="index.html" '+(lang==="zh"?'aria-current="page"':'')+'>中文</a><a href="en.html" '+(lang==="en"?'aria-current="page"':'')+'>EN</a></div><a class="repo-link" href="https://github.com/rizetngan/guided-reading-companion" target="_blank" rel="noreferrer">'+L.github+' ↗</a></div></header>'}
-function pathOption(id,label,icon){return '<button class="path-option '+(state.path===id?'selected':'')+'" data-action="path" data-value="'+id+'" aria-pressed="'+(state.path===id)+'"><span class="path-icon">'+icon+'</span><span>'+label+'</span><span class="radio-dot"></span></button>'}
-function library(){return '<main class="library-view"><div class="library-heading"><div><span class="eyebrow">'+L.firstStart+'</span><h1>'+L.library+'</h1><p>'+L.firstDesc+'</p></div><span class="sample-mark">'+L.sample+'</span></div><section class="shelf-card"><div class="cover-wrap">'+cover()+'</div><div class="book-info"><span class="eyebrow">'+L.demoTag+'</span><h2>'+B.title[lang]+'</h2><p class="book-subtitle">'+B.subtitle[lang]+'</p><p class="book-description">'+B.description[lang]+'</p><div class="book-meta"><span>'+B.author[lang]+'</span><span>3 '+L.chapterUnit+'</span><span>9 '+L.passageUnit+'</span></div><div class="rule"></div><h3>'+L.pathTitle+'</h3><div class="path-options">'+pathOption("core",L.pathCore,"◎")+pathOption("deep",L.pathDeep,"⌕")+pathOption("explore",L.pathExplore,"↗")+'</div><p class="path-hint">'+L.pathHint+'</p><div class="library-actions"><button class="btn btn-primary start-btn" data-action="start">'+L.start+' <span>→</span></button>'+(state.visited.length?'<button class="btn btn-outline continue-btn" data-action="continue">'+L.continue+'</button>':'')+'</div></div></section><p class="library-note"><span class="note-dot"></span>'+L.libraryNote+'</p></main>'}
-function chapterNav(){return '<aside class="chapter-rail"><div class="rail-label">'+L.chapters+'</div>'+chapters.map((c,i)=>'<section class="chapter-group"><div class="chapter-heading"><span class="chapter-no">0'+(i+1)+'</span><span>'+c.title[lang]+'</span></div>'+c.passages.map(p=>'<button class="passage-link '+(p.id===state.passage?'active':'')+'" data-action="passage" data-value="'+p.id+'"><span class="passage-dot '+(state.visited.includes(p.id)?'visited':'')+'"></span><span>'+p.title[lang]+'</span>'+(state.answers[p.id]!==undefined?'<span class="link-check">✓</span>':'')+'</button>').join("")+'</section>').join("")+'<button class="insight-rail-link" data-action="insights"><span>✳</span>'+L.viewInsights+'</button></aside>'}
-function promptCard(p){const node=p.node;if(!node)return '<div class="guide-empty">'+L.noPrompt+'</div>';const answer=state.answers[p.id];return '<section class="guide-card"><div class="guide-top"><span class="guide-kicker">'+L.guided+'</span><span class="guide-type">'+tr(node.type)+'</span></div><h3>'+tr(node.question)+'</h3><p class="guide-note">'+L.choiceNote+'</p><div class="answer-options">'+node.options.map((o,i)=>'<button class="answer-option '+(answer===i?'chosen':'')+'" data-action="answer" data-value="'+i+'" aria-pressed="'+(answer===i)+'"><span class="answer-letter">'+String.fromCharCode(65+i)+'</span><span>'+tr(o.label)+'</span><span class="answer-mark">'+(answer===i?'✓':'')+'</span></button>').join("")+'</div>'+(answer!==undefined?'<div class="feedback-block"><span class="feedback-label">'+L.feedback+'</span><p>'+tr(node.options[answer].feedback)+'</p><div class="route-preview"><span class="route-icon">↳</span><div><span class="feedback-label">'+L.route+'</span><strong>'+tr(passage(node.options[answer].next).title)+'</strong></div></div><button class="btn btn-soft route-btn" data-action="follow">'+L.nextFocus+' →</button></div>':'')+'<button class="skip-link" data-action="skip">'+L.skip+'</button></section>'}
-function reader(){const p=passage(state.passage),ci=chapters.findIndex(c=>c.id===p.chapterId),idx=all.findIndex(x=>x.id===p.id),next=all[idx+1],prev=all[idx-1],saved=state.bookmarks.includes(p.id);return '<main class="reader-view"><div class="reader-head"><div class="book-crumb"><button data-action="library" class="text-btn">← '+L.back+'</button><span>/</span><span>'+B.title[lang]+'</span></div><div class="reader-tools"><span class="reading-position">'+(lang==="zh"?"第 "+(ci+1)+" 章 · "+(idx+1)+" / 9":"Chapter "+(ci+1)+" of 3 · "+(idx+1)+" / 9")+'</span><button class="text-btn guide-toggle" data-action="guide">'+(state.guide?L.freeMode:L.guidedMode)+'</button></div></div><div class="reading-progress" role="progressbar" aria-label="'+L.progress+'" aria-valuenow="'+progress()+'" aria-valuemin="0" aria-valuemax="100"><i style="width:'+progress()+'%"></i></div><div class="reader-layout">'+chapterNav()+'<article class="reading-column"><div class="reading-meta"><span class="eyebrow">'+p.chapterTitle+'</span><span class="passage-index">0'+(idx+1)+' / 09</span></div><h1>'+p.title[lang]+'</h1><p class="reading-lead">'+p.lead[lang]+'</p><div class="book-page"><div class="page-running-head">'+B.title[lang]+' <span>'+p.chapterTitle+'</span></div>'+p.paragraphs.map((x,i)=>'<p class="'+(i===0?'opening-paragraph':'')+'">'+x[lang]+'</p>').join("")+'<blockquote>'+p.quote[lang]+'</blockquote><div class="page-number">— '+(idx+1)+' —</div></div><div class="reading-actions"><button class="bookmark-btn '+(saved?'is-saved':'')+'" data-action="bookmark"><span>'+(saved?'◆':'◇')+'</span> '+(saved?L.bookmarked:L.bookmark)+'</button><span class="read-status">'+L.readPosition+' · '+(idx+1)+' / 9</span></div><div class="passage-navigation"><button class="btn btn-outline" data-action="passage" data-value="'+(prev?prev.id:p.id)+'" '+(!prev?'disabled':'')+'>← '+L.previous+'</button><button class="btn btn-primary" data-action="passage" data-value="'+(next?next.id:"insights")+'">'+(next?L.next:L.viewInsights)+' →</button></div></article><aside class="guide-column '+(!state.guide?'guide-hidden':'')+'"><div class="guide-sticky"><div class="guide-heading"><span class="guide-spark">✳</span><span>'+L.guideLabel+'</span></div>'+promptCard(p)+'</div></aside></div></main>'}
-function insights(){const chosen=all.filter(p=>state.answers[p.id]!==undefined),saved=all.filter(p=>state.bookmarks.includes(p.id));return '<main class="insights-view"><div class="insights-top"><button class="text-btn" data-action="back-reader">← '+L.returnRead+'</button><span class="eyebrow">'+L.insights+'</span></div><div class="insights-title"><span class="eyebrow">'+B.title[lang]+'</span><h1>'+L.insightTitle+'</h1><p>'+L.insightIntro+'</p></div><section class="insight-feature"><span class="eyebrow">'+L.coreIdea+'</span><p>'+B.summary[lang]+'</p><span class="closing-line">'+B.closing[lang]+'</span></section><div class="insight-grid"><section class="insight-panel"><div class="panel-heading"><h2>'+L.yourChoices+'</h2><span>'+chosen.length+'</span></div>'+(chosen.length?chosen.map(p=>{const o=p.node.options[state.answers[p.id]];return '<div class="insight-item"><span class="eyebrow">'+p.chapterTitle+'</span><h3>'+p.title[lang]+'</h3><p class="choice-quote">'+o.label[lang]+'</p><p>'+o.feedback[lang]+'</p><button class="text-btn" data-action="passage" data-value="'+p.id+'">'+L.returnRead+' →</button></div>'}).join(""):'<p class="empty-state">'+L.emptyChoices+'</p>')+'</section><section class="insight-panel"><div class="panel-heading"><h2>'+L.highlights+'</h2><span>'+saved.length+'</span></div>'+(saved.length?saved.map(p=>'<div class="highlight-item"><span class="eyebrow">'+p.chapterTitle+'</span><p>“'+p.quote[lang]+'”</p><button class="text-btn" data-action="passage" data-value="'+p.id+'">'+L.returnRead+' →</button></div>').join(""):'<p class="empty-state">'+L.emptyHighlights+'</p>')+'</section></div><section class="journey-panel"><div class="panel-heading"><h2>'+L.journey+'</h2><span>'+state.visited.length+' / 9</span></div><div class="journey-list">'+state.visited.map((id,i)=>{const p=passage(id);return '<button class="journey-item" data-action="passage" data-value="'+id+'"><span class="journey-index">0'+(i+1)+'</span><span>'+p.title[lang]+'</span><span>↗</span></button>'}).join("")+'</div></section><div class="insights-footer"><button class="btn btn-outline" data-action="download">'+L.download+'</button><button class="btn btn-primary" data-action="back-reader">'+L.continueExplore+' →</button></div></main>'}
-function render(){const app=$("#app");app.innerHTML=header()+(state.screen==="library"?library():state.screen==="insights"?insights():reader())+'<div id="toast" class="toast" role="status" aria-live="polite"></div>';document.title=lang==="zh"?"引导式阅读 · Guided Reading Companion":"Guided Reading Companion"}
-function enter(id){if(!byId[id])return;state.screen="reader";markVisited(id);render();window.scrollTo({top:0,behavior:"smooth"})}
-function downloadNotes(){const lines=["# "+B.title[lang],"",B.description[lang],"","## "+L.coreIdea,"",B.summary[lang],"","## "+L.yourChoices,...all.filter(p=>state.answers[p.id]!==undefined).flatMap(p=>["","### "+p.title[lang],"- "+p.node.options[state.answers[p.id]].label[lang],p.node.options[state.answers[p.id]].feedback[lang]]),"","## "+L.highlights,...all.filter(p=>state.bookmarks.includes(p.id)).flatMap(p=>["","> "+p.quote[lang],"— "+p.title[lang]]),"","## "+L.journey,...state.visited.map(id=>"- "+passage(id).title[lang])];const blob=new Blob([lines.join("\n")],{type:"text/markdown;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="guided-reading-insights.md";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);toast(L.downloaded)}
-document.addEventListener("click",e=>{const el=e.target.closest("[data-action]");if(!el)return;const a=el.dataset.action,v=el.dataset.value;
-if(a==="library"){state.screen="library";save();render()}
-else if(a==="path"){state.path=v;save();render()}
-else if(a==="start"){state.answers={};state.bookmarks=[];state.visited=[];state.screen="reader";const first=state.path==="deep"?"p4":state.path==="explore"?"p3":"p1";markVisited(first);render()}
-else if(a==="continue"){state.screen="reader";if(!state.passage)state.passage="p1";save();render()}
-else if(a==="passage"){if(v==="insights"){state.screen="insights";save();render()}else enter(v)}
-else if(a==="answer"){const p=passage(state.passage);state.answers[p.id]=Number(v);save();render()}
-else if(a==="follow"){const p=passage(state.passage),opt=p.node.options[state.answers[p.id]];enter(opt.next)}
-else if(a==="skip"){const idx=all.findIndex(p=>p.id===state.passage),next=all[idx+1];if(next)enter(next.id);else{state.screen="insights";save();render()}}
-else if(a==="bookmark"){const id=state.passage;state.bookmarks=state.bookmarks.includes(id)?state.bookmarks.filter(x=>x!==id):[...state.bookmarks,id];save();render();toast(state.bookmarks.includes(id)?L.saved:L.bookmark)}
-else if(a==="guide"){state.guide=!state.guide;save();render();toast(state.guide?L.guideOn:L.readOnly)}
-else if(a==="insights"){state.screen="insights";save();render()}
-else if(a==="back-reader"){state.screen="reader";save();render()}
-else if(a==="restart"){if(confirm(L.restartConfirm)){state={...defaults};save();render()}}
-else if(a==="download")downloadNotes();
-});
-document.addEventListener("keydown",e=>{if(state.screen!=="reader"||e.altKey||e.ctrlKey||e.metaKey)return;const tag=e.target.tagName;if(["INPUT","TEXTAREA","SELECT","BUTTON","A"].includes(tag))return;const i=all.findIndex(p=>p.id===state.passage);if(e.key==="ArrowRight"&&i<all.length-1)enter(all[i+1].id);if(e.key==="ArrowLeft"&&i>0)enter(all[i-1].id)});
-render();
+(function () {
+  const BOOK = window.GRC_BOOK;
+  const CONCEPTS = window.GRC_CONCEPTS || [];
+  const MARGINALIA = window.GRC_MARGINALIA || {};
+  if (!BOOK) return;
+
+  const STORAGE_KEY = 'grc-journal-v2';
+  const isEmbed = new URLSearchParams(location.search).get('embed') === '1';
+
+  // Esc-to-close bridge when embedded in Rizet House
+  if (isEmbed) {
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && document.activeElement?.tagName !== 'TEXTAREA') {
+        try { window.parent.postMessage({ type: 'rizet-demo-close' }, '*'); } catch (_) {}
+      }
+    });
+  }
+
+  const allPassages = [];
+  BOOK.chapters.forEach((ch, ci) => {
+    ch.passages.forEach((p, pi) => {
+      allPassages.push({ ...p, chapterId: ch.id, chapterTitle: ch.title, chapterIndex: ci, localIndex: pi, globalIndex: allPassages.length });
+    });
+  });
+
+  function loadSaved() {
+    try {
+      return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+    } catch (_) {
+      return {};
+    }
+  }
+  function persistSaved(data) {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); } catch (_) {}
+  }
+
+  const saved = loadSaved();
+  const state = {
+    lang: document.documentElement.lang.startsWith('en') ? 'en' : 'zh',
+    passageId: allPassages[0].id,
+    visited: new Set(saved.visited || [allPassages[0].id]),
+    lineFocus: false,
+    selectedParaIdx: null,
+    activeMode: null, // 'clarify' | 'unpack' | 'question'
+    pulseParaIdx: null,
+    rightTab: 'margin', // 'margin' | 'echo' | 'journal'
+    activeConceptId: CONCEPTS[0]?.id || null,
+    socraticPicked: {}, // { [passageId]: optionIdx }
+    socraticRevealed: {}, // { [passageId]: true }
+    notes: saved.notes || {}, // { [passageId]: string }
+    savedExcerpts: saved.savedExcerpts || [], // [{ passageId, mode, text }]
+    toast: '',
+  };
+
+  let toastTimer = 0;
+  function showToast(msg) {
+    state.toast = msg;
+    render();
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { state.toast = ''; render(); }, 2200);
+  }
+
+  function saveState() {
+    persistSaved({
+      visited: Array.from(state.visited),
+      notes: state.notes,
+      savedExcerpts: state.savedExcerpts,
+    });
+  }
+
+  const L = (obj) => (typeof obj === 'string' ? obj : (obj?.[state.lang] || obj?.zh || ''));
+  const UI = {
+    zh: {
+      edition: 'READING EDITION · 01',
+      toc: '目录 · 9 段精读',
+      lineFocus: '焦点行',
+      langSwitch: 'EN',
+      interactHint: '点击正文任意段落可唤起「释义 / 拆解 / 追问」；点击绿色虚线词可追踪跨段概念回声',
+      clarify: '释义',
+      unpack: '拆解',
+      question: '追问',
+      socraticKicker: 'SOCRATIC PAUSE · 苏格拉底停顿',
+      clueTag: 'LAYER 01 · 思考线索',
+      revealBtn: '揭示作者论证 →',
+      argTag: 'LAYER 02 · 作者论证',
+      jumpNext: '顺着这条线索读下一段 →',
+      prev: '← 上一段',
+      next: '下一段 →',
+      tabMargin: '页边注',
+      tabEcho: '概念回声',
+      tabJournal: '阅读手记',
+      marginEmptyTitle: '安静留白区',
+      marginEmptyBody: '默认不打扰正文。点击左侧任意一段文字，选择「释义 / 拆解 / 追问」，边注会锚定在这里展开。',
+      marginTag: 'MARGIN NOTE',
+      backToText: '定位回原文',
+      saveToJournal: '记入手记',
+      savedToast: '已收录至阅读手记',
+      echoIntro: '点击概念节点，查看它在全篇的 3 处回声并直接跳转高亮：',
+      journalPrompt: '写下这段阅读里让你停顿的一句话、一个反例，或还没想明白的问题：',
+      journalPlaceholder: '例如：我刚才把对方的“语气急”当成了事实，其实只是我的解释……',
+      exportMd: '导出手记 (.md)',
+      exportedToast: '已导出 Markdown 阅读手记',
+      savedHeader: '已收录的边注摘录',
+    },
+    en: {
+      edition: 'READING EDITION · 01',
+      toc: 'CONTENTS · 9 PASSAGES',
+      lineFocus: 'Line Focus',
+      langSwitch: '中文',
+      interactHint: 'Click any paragraph for Clarify / Unpack / Question; click dotted olive terms for Concept Echoes.',
+      clarify: 'Clarify',
+      unpack: 'Unpack',
+      question: 'Question',
+      socraticKicker: 'SOCRATIC PAUSE',
+      clueTag: 'LAYER 01 · GUIDING CLUE',
+      revealBtn: "Reveal Author's Argument →",
+      argTag: "LAYER 02 · AUTHOR'S ARGUMENT",
+      jumpNext: 'Follow this thread →',
+      prev: '← Previous',
+      next: 'Next →',
+      tabMargin: 'Marginalia',
+      tabEcho: 'Concept Echo',
+      tabJournal: 'Journal',
+      marginEmptyTitle: 'QUIET MARGIN',
+      marginEmptyBody: 'The margin stays calm by default. Click any paragraph on the page and choose Clarify, Unpack, or Question to anchor a note here.',
+      marginTag: 'MARGIN NOTE',
+      backToText: 'Locate in text',
+      saveToJournal: 'Save to journal',
+      savedToast: 'Saved to Reading Journal',
+      echoIntro: 'Select a concept to trace how it echoes across chapters and jump back to the source:',
+      journalPrompt: 'Capture one thought, counterexample, or open question from this passage:',
+      journalPlaceholder: 'e.g., I treated someone’s rushed tone as a fact when it was only my interpretation…',
+      exportMd: 'Export Journal (.md)',
+      exportedToast: 'Exported Markdown reading journal',
+      savedHeader: 'Collected Marginalia',
+    },
+  };
+
+  const t = (key) => UI[state.lang][key];
+
+  function escHtml(s) {
+    return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  function highlightConcepts(rawText) {
+    let html = escHtml(rawText);
+    const used = new Set();
+    for (const c of CONCEPTS) {
+      const terms = c.terms[state.lang] || [];
+      for (const term of terms) {
+        if (used.has(c.id)) break;
+        const safe = term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        const re = new RegExp(`(${safe})`, state.lang === 'en' ? 'i' : '');
+        if (re.test(html)) {
+          const activeCls = state.rightTab === 'echo' && state.activeConceptId === c.id ? ' is-active' : '';
+          html = html.replace(re, `<span class="grc-concept-term${activeCls}" data-concept="${c.id}">$1</span>`);
+          used.add(c.id);
+        }
+      }
+    }
+    return html;
+  }
+
+  function getPassage(id) {
+    return allPassages.find((p) => p.id === id) || allPassages[0];
+  }
+
+  function goToPassage(id, pulseFirst = false) {
+    const target = getPassage(id);
+    state.passageId = target.id;
+    state.visited.add(target.id);
+    state.selectedParaIdx = pulseFirst ? 0 : null;
+    state.activeMode = null;
+    state.pulseParaIdx = pulseFirst ? 0 : null;
+    saveState();
+    render();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function exportMarkdown() {
+    const lines = [`# ${L(BOOK.title)} — ${t('tabJournal')}`, ''];
+    for (const p of allPassages) {
+      const note = (state.notes[p.id] || '').trim();
+      const clips = state.savedExcerpts.filter((x) => x.passageId === p.id);
+      if (!note && !clips.length) continue;
+      lines.push(`## ${String(p.globalIndex + 1).padStart(2, '0')} · ${L(p.title)}`);
+      if (note) lines.push('', note);
+      for (const c of clips) {
+        lines.push('', `> [${c.mode.toUpperCase()}] ${c.text}`);
+      }
+      lines.push('');
+    }
+    if (lines.length <= 2) {
+      lines.push(state.lang === 'zh' ? '（尚未记录手记，点击正文边注或填写阅读手记后再导出。）' : '(No reflections captured yet.)');
+    }
+    const blob = new Blob([lines.join('\n')], { type: 'text/markdown;charset=utf-8' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'guided-reading-journal.md';
+    a.click();
+    URL.revokeObjectURL(a.href);
+    showToast(t('exportedToast'));
+  }
+
+  function render() {
+    const p = getPassage(state.passageId);
+    const marg = MARGINALIA[p.id] || {};
+    const pct = Math.round((state.visited.size / allPassages.length) * 100);
+    const pickedIdx = state.socraticPicked[p.id];
+    const hasPicked = pickedIdx !== undefined;
+    const isRevealed = Boolean(state.socraticRevealed[p.id]);
+    const pickedOpt = hasPicked ? p.node.options[pickedIdx] : null;
+    const prevP = allPassages[p.globalIndex - 1] || null;
+    const nextP = allPassages[p.globalIndex + 1] || null;
+
+    // Right rail body
+    let rightHtml = '';
+    if (state.rightTab === 'margin') {
+      if (state.selectedParaIdx !== null && state.activeMode && marg[state.activeMode]) {
+        const modeLabel = t(state.activeMode);
+        const excerpt = L(p.paragraphs[state.selectedParaIdx] || p.paragraphs[0]);
+        const bodyText = L(marg[state.activeMode]);
+        rightHtml = `
+          <div class="grc-note-card">
+            <div class="grc-note-head">
+              <span>${t('marginTag')} · ${modeLabel}</span>
+              <span>§0${state.selectedParaIdx + 1}</span>
+            </div>
+            <p class="grc-note-excerpt">“${escHtml(excerpt.slice(0, 68))}${excerpt.length > 68 ? '…' : ''}”</p>
+            <p class="grc-note-body">${escHtml(bodyText)}</p>
+            <div class="grc-note-actions">
+              <button type="button" class="grc-link-btn" data-act="locate-para">${t('backToText')}</button>
+              <button type="button" class="grc-link-btn" data-act="save-margin">${t('saveToJournal')}</button>
+            </div>
+          </div>`;
+      } else {
+        rightHtml = `
+          <div class="grc-margin-empty">
+            <strong>${t('marginEmptyTitle')}</strong>
+            ${t('marginEmptyBody')}
+          </div>`;
+      }
+    } else if (state.rightTab === 'echo') {
+      const curConcept = CONCEPTS.find((c) => c.id === state.activeConceptId) || CONCEPTS[0];
+      rightHtml = `
+        <div class="grc-echo-list">
+          <div class="grc-echo-chip-row">
+            ${CONCEPTS.map((c) => `<button type="button" class="grc-echo-chip${c.id === curConcept.id ? ' is-active' : ''}" data-pick-concept="${c.id}">${escHtml(L(c.label))}</button>`).join('')}
+          </div>
+          <div class="grc-note-card" style="border-left-color:var(--olive);">
+            <div class="grc-note-head" style="color:var(--olive);">
+              <span>CONCEPT ECHO</span>
+              <span>${curConcept.echoes.length} NODES</span>
+            </div>
+            <p class="grc-note-body">${escHtml(L(curConcept.summary))}</p>
+          </div>
+          ${curConcept.echoes.map((e) => {
+            const ep = getPassage(e.passageId);
+            return `
+              <button type="button" class="grc-echo-node${e.passageId === p.id ? ' is-current' : ''}" data-jump-passage="${e.passageId}">
+                <div class="grc-echo-stage">${escHtml(L(e.stage))} · ${String(ep.globalIndex + 1).padStart(2, '0')} ${escHtml(L(ep.title))}</div>
+                <div class="grc-echo-text">${escHtml(L(e.note))}</div>
+              </button>`;
+          }).join('')}
+        </div>`;
+    } else {
+      const curNote = state.notes[p.id] || '';
+      rightHtml = `
+        <div class="grc-journal-box">
+          <div style="font-size:12.5px;color:var(--ink-muted);line-height:1.6;">${t('journalPrompt')}</div>
+          <textarea class="grc-journal-textarea" id="grcJournalInput" placeholder="${escHtml(t('journalPlaceholder'))}">${escHtml(curNote)}</textarea>
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span style="font:500 10.5px/1 var(--font-mono);color:var(--ink-muted);">LOCAL AUTO-SAVE</span>
+            <button type="button" class="grc-pill" data-act="export-md">${t('exportMd')}</button>
+          </div>
+          ${state.savedExcerpts.length ? `
+            <div style="margin-top:8px;font:600 10.5px/1 var(--font-mono);letter-spacing:0.12em;color:var(--brass);">${t('savedHeader')} (${state.savedExcerpts.length})</div>
+            <div class="grc-saved-list">
+              ${state.savedExcerpts.map((item) => {
+                const sp = getPassage(item.passageId);
+                return `<div class="grc-saved-item"><div class="grc-saved-meta">${String(sp.globalIndex + 1).padStart(2, '0')} · ${escHtml(L(sp.title))} · ${escHtml(item.mode)}</div>${escHtml(item.text)}</div>`;
+              }).join('')}
+            </div>` : ''}
+        </div>`;
+    }
+
+    const app = document.getElementById('app');
+    app.innerHTML = `
+      <div class="grc-shell">
+        <header class="grc-topbar">
+          <div class="grc-brand">
+            <span class="grc-kicker">${t('edition')}</span>
+            <span class="grc-book-title">${escHtml(L(BOOK.title))}</span>
+          </div>
+          <div class="grc-tools">
+            <button type="button" class="grc-pill${state.lineFocus ? ' is-active' : ''}" data-act="toggle-focus">${t('lineFocus')}</button>
+            <button type="button" class="grc-pill${state.rightTab === 'echo' ? ' is-active' : ''}" data-tab="echo">${t('tabEcho')}</button>
+            <button type="button" class="grc-pill${state.rightTab === 'journal' ? ' is-active' : ''}" data-tab="journal">${t('tabJournal')} <span class="grc-pill-count">${Object.values(state.notes).filter((v) => v.trim()).length + state.savedExcerpts.length}</span></button>
+            <button type="button" class="grc-pill" data-act="toggle-lang">${t('langSwitch')}</button>
+          </div>
+        </header>
+        <div class="grc-progress-bar"><div class="grc-progress-fill" style="width:${pct}%"></div></div>
+
+        <main class="grc-stage">
+          <nav class="grc-toc" aria-label="Chapters">
+            <div class="grc-toc-head">${t('toc')}</div>
+            ${BOOK.chapters.map((ch, ci) => `
+              <div class="grc-ch-group">
+                <div class="grc-ch-title">0${ci + 1} · ${escHtml(L(ch.title))}</div>
+                ${ch.passages.map((item) => {
+                  const full = getPassage(item.id);
+                  const active = item.id === p.id;
+                  const visited = state.visited.has(item.id);
+                  return `<button type="button" class="grc-p-link${active ? ' is-active' : ''}${visited ? ' is-visited' : ''}" data-nav-passage="${item.id}"><span class="grc-p-num">${String(full.globalIndex + 1).padStart(2, '0')}</span><span>${escHtml(L(item.title))}</span></button>`;
+                }).join('')}
+              </div>`).join('')}
+          </nav>
+
+          <article class="grc-sheet${state.lineFocus ? ' is-line-focus' : ''}">
+            <div class="grc-meta-row">
+              <span class="grc-meta-accent">CHAPTER 0${p.chapterIndex + 1} · ${escHtml(L(p.chapterTitle))}</span>
+              <span>${String(p.globalIndex + 1).padStart(2, '0')} / ${String(allPassages.length).padStart(2, '0')}</span>
+            </div>
+            <h1 class="grc-heading">${escHtml(L(p.title))}</h1>
+            <p class="grc-lead">${escHtml(L(p.lead))}</p>
+            <p class="grc-interact-hint">${t('interactHint')}</p>
+
+            <div class="grc-body">
+              ${p.paragraphs.map((para, idx) => {
+                const isSel = state.selectedParaIdx === idx;
+                const isPulse = state.pulseParaIdx === idx;
+                return `
+                  <div class="grc-para-wrap${isSel ? ' is-selected' : ''}${isPulse ? ' is-pulsing' : ''}" data-para-wrap="${idx}">
+                    <p class="grc-para" data-para-idx="${idx}">${highlightConcepts(L(para))}</p>
+                    ${isSel ? `
+                      <div class="grc-action-bar" role="toolbar">
+                        <button type="button" class="grc-action-btn${state.activeMode === 'clarify' ? ' is-active' : ''}" data-margin-mode="clarify">${t('clarify')}</button>
+                        <button type="button" class="grc-action-btn${state.activeMode === 'unpack' ? ' is-active' : ''}" data-margin-mode="unpack">${t('unpack')}</button>
+                        <button type="button" class="grc-action-btn${state.activeMode === 'question' ? ' is-active' : ''}" data-margin-mode="question">${t('question')}</button>
+                      </div>` : ''}
+                  </div>`;
+              }).join('')}
+            </div>
+
+            <blockquote class="grc-quote">${escHtml(L(p.quote))}</blockquote>
+
+            <section class="grc-socratic" aria-label="Socratic Pause">
+              <div class="grc-socratic-kicker">${t('socraticKicker')}</div>
+              <p class="grc-socratic-q">${escHtml(L(p.node.question))}</p>
+              <div class="grc-options">
+                ${p.node.options.map((opt, oi) => `
+                  <button type="button" class="grc-opt${pickedIdx === oi ? ' is-picked' : ''}" data-socratic-opt="${oi}">
+                    <span class="grc-opt-key">${String.fromCharCode(65 + oi)}</span>
+                    <span>${escHtml(L(opt.label))}</span>
+                  </button>`).join('')}
+              </div>
+              ${hasPicked ? `
+                <div class="grc-socratic-layer">
+                  <div class="grc-layer-tag">${t('clueTag')}</div>
+                  <div>${escHtml(L(marg.clue || pickedOpt.feedback))}</div>
+                  ${!isRevealed ? `<button type="button" class="grc-reveal-btn" data-act="reveal-socratic">${t('revealBtn')}</button>` : ''}
+                </div>` : ''}
+              ${hasPicked && isRevealed ? `
+                <div class="grc-socratic-layer">
+                  <div class="grc-layer-tag" style="color:var(--brass);">${t('argTag')}</div>
+                  <div>${escHtml(L(pickedOpt.feedback))}</div>
+                  ${pickedOpt.next && pickedOpt.next !== p.id ? `<button type="button" class="grc-next-btn" data-jump-passage="${pickedOpt.next}">${t('jumpNext')}</button>` : ''}
+                </div>` : ''}
+            </section>
+
+            <footer class="grc-sheet-foot">
+              <button type="button" class="grc-nav-btn" ${prevP ? `data-nav-passage="${prevP.id}"` : 'disabled'}>${t('prev')}</button>
+              <button type="button" class="grc-nav-btn" ${nextP ? `data-nav-passage="${nextP.id}"` : 'disabled'}>${t('next')}</button>
+            </footer>
+          </article>
+
+          <aside class="grc-margin" aria-label="Marginalia">
+            <div class="grc-margin-tabs">
+              <button type="button" class="grc-mtab${state.rightTab === 'margin' ? ' is-active' : ''}" data-tab="margin">${t('tabMargin')}</button>
+              <button type="button" class="grc-mtab${state.rightTab === 'echo' ? ' is-active' : ''}" data-tab="echo">${t('tabEcho')}</button>
+              <button type="button" class="grc-mtab${state.rightTab === 'journal' ? ' is-active' : ''}" data-tab="journal">${t('tabJournal')}</button>
+            </div>
+            ${rightHtml}
+          </aside>
+        </main>
+      </div>
+      ${state.toast ? `<div class="grc-toast">${escHtml(state.toast)}</div>` : ''}`;
+
+    bindEvents();
+  }
+
+  function bindEvents() {
+    const app = document.getElementById('app');
+
+    app.querySelectorAll('[data-nav-passage]').forEach((el) => {
+      el.addEventListener('click', () => goToPassage(el.dataset.navPassage, false));
+    });
+    app.querySelectorAll('[data-jump-passage]').forEach((el) => {
+      el.addEventListener('click', () => goToPassage(el.dataset.jumpPassage, true));
+    });
+    app.querySelectorAll('[data-tab]').forEach((el) => {
+      el.addEventListener('click', () => {
+        state.rightTab = el.dataset.tab;
+        render();
+      });
+    });
+    app.querySelectorAll('[data-concept]').forEach((el) => {
+      el.addEventListener('click', (e) => {
+        e.stopPropagation();
+        state.activeConceptId = el.dataset.concept;
+        state.rightTab = 'echo';
+        render();
+      });
+    });
+    app.querySelectorAll('[data-pick-concept]').forEach((el) => {
+      el.addEventListener('click', () => {
+        state.activeConceptId = el.dataset.pickConcept;
+        render();
+      });
+    });
+    app.querySelectorAll('[data-para-idx]').forEach((el) => {
+      el.addEventListener('click', () => {
+        const idx = Number(el.dataset.paraIdx);
+        state.selectedParaIdx = idx;
+        state.pulseParaIdx = null;
+        if (!state.activeMode) state.activeMode = 'clarify';
+        state.rightTab = 'margin';
+        render();
+      });
+    });
+    app.querySelectorAll('[data-margin-mode]').forEach((el) => {
+      el.addEventListener('click', (e) => {
+        e.stopPropagation();
+        state.activeMode = el.dataset.marginMode;
+        state.rightTab = 'margin';
+        render();
+      });
+    });
+    app.querySelectorAll('[data-socratic-opt]').forEach((el) => {
+      el.addEventListener('click', () => {
+        const oi = Number(el.dataset.socraticOpt);
+        state.socraticPicked[state.passageId] = oi;
+        render();
+      });
+    });
+
+    app.querySelector('[data-act="toggle-focus"]')?.addEventListener('click', () => {
+      state.lineFocus = !state.lineFocus;
+      render();
+    });
+    app.querySelector('[data-act="toggle-lang"]')?.addEventListener('click', () => {
+      state.lang = state.lang === 'zh' ? 'en' : 'zh';
+      document.documentElement.lang = state.lang === 'zh' ? 'zh-CN' : 'en';
+      render();
+    });
+    app.querySelector('[data-act="reveal-socratic"]')?.addEventListener('click', () => {
+      state.socraticRevealed[state.passageId] = true;
+      render();
+    });
+    app.querySelector('[data-act="locate-para"]')?.addEventListener('click', () => {
+      state.pulseParaIdx = state.selectedParaIdx;
+      render();
+      const target = document.querySelector(`[data-para-wrap="${state.selectedParaIdx}"]`);
+      if (target) target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    });
+    app.querySelector('[data-act="save-margin"]')?.addEventListener('click', () => {
+      const marg = MARGINALIA[state.passageId] || {};
+      const body = L(marg[state.activeMode] || '');
+      if (body) {
+        state.savedExcerpts.unshift({ passageId: state.passageId, mode: t(state.activeMode), text: body });
+        saveState();
+        showToast(t('savedToast'));
+      }
+    });
+    app.querySelector('[data-act="export-md"]')?.addEventListener('click', exportMarkdown);
+
+    const textarea = document.getElementById('grcJournalInput');
+    if (textarea) {
+      textarea.addEventListener('input', () => {
+        state.notes[state.passageId] = textarea.value;
+        saveState();
+      });
+    }
+  }
+
+  render();
 })();
