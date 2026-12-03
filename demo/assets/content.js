@@ -28,3 +28,121 @@ p("p9",["回到原文，继续探索","Return to the text and keep exploring"],[
 ]
 };
 })();
+
+;(function(){
+const t=(zh,en)=>({zh,en});
+window.GRC_CONCEPTS=[
+  {
+    id:"fact-interp",
+    terms:{zh:["事实与解释","事实","解释"],en:["facts","interpretation","interpretations"]},
+    label:t("事实与解释","Facts & Interpretation"),
+    summary:t("把可观察的事件与主观归因分开，是避免讨论滑向情绪评判的起点。","Separating observable events from subjective attribution keeps conversations grounded."),
+    echoes:[
+      {passageId:"p1",stage:t("首次定义","First Defined"),note:t("区分“迟到十分钟”与“不重视约定”，识别解释发生的瞬间。","Distinguishes arriving ten minutes late from guessing someone's motive.")},
+      {passageId:"p2",stage:t("情境深化","In Context"),note:t("信息不全时，过往经验会迅速把空白填成第一解释。","When information is incomplete, past experience fills gaps as a first interpretation.")},
+      {passageId:"p7",stage:t("表达落地","Applied to Expression"),note:t("组织表达时显式拆分事实、判断与待确认问题。","Explicitly separates observed facts, judgments, and open questions when speaking.")}
+    ]
+  },
+  {
+    id:"suspend-judgment",
+    terms:{zh:["第一印象","暂缓判断","动机"],en:["first impression","first impressions","Suspending judgment","motive"]},
+    label:t("暂缓第一印象","Suspending First Impressions"),
+    summary:t("最先浮现的解释往往最快，却未必最贴近对方的真实处境。","The fastest explanation is rarely the closest to someone else's real context."),
+    echoes:[
+      {passageId:"p2",stage:t("首次提出","First Raised"),note:t("先列出其他可能，再寻找能区分它们的具体信息。","List alternative explanations before searching for distinguishing evidence.")},
+      {passageId:"p6",stage:t("语言检验","Tested in Language"),note:t("面对“压力很大”这类熟悉词，用具体例子替代主观猜测。","Replace assumptions about familiar phrases like 'a lot of pressure' with concrete examples.")},
+      {passageId:"p9",stage:t("回看闭环","Revisited"),note:t("回到前文重读，新语境会改写最初留下的判断。","Revisiting earlier passages revises the judgments formed on a first pass.")}
+    ]
+  },
+  {
+    id:"understand-agree",
+    terms:{zh:["理解","认同","复述"],en:["Understanding","agree","Reflection"]},
+    label:t("理解 ≠ 认同","Understanding vs. Agreement"),
+    summary:t("准确听见对方表达了什么，是做出独立判断之前的必要前提。","Hearing someone accurately comes before deciding whether to agree."),
+    echoes:[
+      {passageId:"p3",stage:t("首次辨析","First Framed"),note:t("用自己的话复述重点，检查是否真正听见了对方的关切。","Reflect main points in your own words to verify accurate comprehension.")},
+      {passageId:"p5",stage:t("倾听实践","In Listening"),note:t("真正的倾听不是等待发言，而是持续校准理解。","Real listening is an ongoing check of understanding, not waiting to speak.")},
+      {passageId:"p8",stage:t("差异共存","Across Difference"),note:t("理解差异后，再判断哪些可协调、哪些应保留分歧。","Seeing differences clearly reveals what can be coordinated and what remains distinct.")}
+    ]
+  },
+  {
+    id:"position-need",
+    terms:{zh:["立场","需要","顾虑"],en:["position","positions","needs","concerns"]},
+    label:t("立场与背后需要","Positions & Underlying Needs"),
+    summary:t("方案之争常停在立场表层，而真正能打开对话的是背后的重要条件。","Debates stall on stated positions; progress begins with the conditions underneath."),
+    echoes:[
+      {passageId:"p4",stage:t("核心提出","Core Concept"),note:t("立场是表达出来的答案，需要是答案背后的关注。","A position is the stated answer; a need is the concern behind it.")},
+      {passageId:"p5",stage:t("提问切入","Via Questions"),note:t("留意对方反复强调的词，用开放问题邀请补充情境。","Notice repeated words and use open questions to uncover hidden constraints.")},
+      {passageId:"p8",stage:t("价值取舍","Value Trade-offs"),note:t("效率与稳定并非必然互斥，关键在于条件与优先级。","Efficiency and stability are rarely binary; the real work is clarifying trade-offs.")}
+    ]
+  },
+  {
+    id:"clear-structure",
+    terms:{zh:["清晰表达","观点","联系"],en:["Clear expression","ideas relate","connections"]},
+    label:t("关系化的清晰表达","Relational Clarity"),
+    summary:t("清晰不是一口气说完所有想法，而是让听者看见观点之间的骨架。","Clarity is not saying everything; it is making the links between ideas visible."),
+    echoes:[
+      {passageId:"p1",stage:t("前置基础","Foundation"),note:t("先确认发生了什么，再讨论它可能意味着什么。","Confirm what happened before exploring what it means.")},
+      {passageId:"p7",stage:t("结构展开","Structured"),note:t("按“事实 → 判断 → 待确认问题”三段呈现，让讨论有落点。","Present facts, then judgment, then open questions so dialogue has concrete anchors.")},
+      {passageId:"p9",stage:t("延伸收束","Synthesis"),note:t("好的阅读带来更好的问题，而不仅是记住更多结论。","Deep reading yields sharper questions, not merely more memorized conclusions.")}
+    ]
+  }
+];
+
+window.GRC_MARGINALIA={
+  p1:{
+    clarify:t("作者并非否定“解释”的价值，而是划出一条边界：观察到的行为属于事实，对动机的推论属于解释。把两者混在一起，对方听到的就不再是事件，而是指责。","The author is not banning interpretation—only drawing a line between observable behavior and inferred motive, so dialogue stays anchored to events rather than accusations."),
+    unpack:t("论证结构：① 用“迟到十分钟”给出极简反差样本 → ② 指出混淆两者的后果（讨论从事件滑向人身判断）→ ③ 提出目标：察觉解释发生的瞬间并留出修正空间。","Argument structure: (1) Contrasts a concrete observable event with a motive guess; (2) Shows the failure mode when both merge; (3) Reframes clarity as noticing when interpretation begins."),
+    question:t("回想你最近一次感到被误解的对话：对方说出的是你可确认的“事实”，还是他直接跳到结论的“解释”？","Recall a recent misunderstanding: did the other person state an observable fact, or jump straight to an interpretation of your intent?"),
+    clue:t("先留意第三段最后一句：作者有没有要求我们“彻底消除解释”？答案就藏在对“空间”二字的强调里。","Look closely at the final sentence of paragraph 3: does the author ask us to eliminate interpretation, or to notice it?")
+  },
+  p2:{
+    clarify:t("大脑天生讨厌信息空白，因此会调用旧经验做“自动补全”。速度很快，但代价是把过去的情境直接套在了眼前的人身上。","Our minds dislike missing context and auto-complete gaps from past experience—fast, yet prone to projecting old situations onto new people."),
+    unpack:t("论证结构：① 解释第一印象为何必然迅速形成 → ② 给出一个可操作的缓冲动作：列出替代解释 + 寻找可区分的证据。","Argument structure: (1) Explains why first impressions form automatically; (2) Offers a concrete brake: generate alternatives and ask what evidence separates them."),
+    question:t("如果把你对某个同事/朋友的“第一解释”强行写出另外 2 种同样合理的可能，原本笃定的判断会松动吗？","If you forced yourself to write two equally plausible alternative explanations for someone's recent action, would your certainty shift?"),
+    clue:t("核心在于注意力流向：是拿新信息去“证明自己没错”，还是拿新信息去“区分不同可能”？","Watch where attention goes: confirming an initial guess, or distinguishing between competing possibilities?")
+  },
+  p3:{
+    clarify:t("很多人不敢认真听反对意见，是潜意识里把“我听懂你了”等同于“我得按你说的办”。拆开这两步，倾听才会变得安全。","Many resist listening to opposing views because they equate 'I understand you' with 'I must agree.' Separating the two makes listening safe."),
+    unpack:t("论证结构：① 切割“理解”与“认同” → ② 指出急于回应的盲区（只挑与自己立场相关的词听）→ ③ 把“复述”重定义为确认重点，而非鹦鹉学舌。","Argument structure: (1) Decouples understanding from agreement; (2) Diagnoses selective hearing; (3) Redefines reflection as checking what matters most."),
+    question:t("在一次分歧中，如果要求你在反驳前先用自己的话复述对方最在乎的点并得到对方点头，对话会怎么变？","In a disagreement, what would change if you had to summarize the other person's core concern to their satisfaction before replying?"),
+    clue:t("想想时间顺序：先完整看见对方的依据，会不会削弱你的独立判断，还是反而让判断更有底气？","Think about sequence: does understanding first weaken independent judgment, or strengthen its foundation?")
+  },
+  p4:{
+    clarify:t("“方案 A 还是方案 B”是立场，“不能延期、不能掉质量”才是需要。立场往往二选一，而需要常常可以同时被照顾。","'Plan A vs. Plan B' is a position; 'cannot slip the deadline or drop quality' is a need. Positions collide, while needs can often be reconciled."),
+    unpack:t("论证结构：① 用常见职场对立场景破题 → ② 揭示立场争论为何容易陷入输赢博弈 → ③ 把讨论焦点从“谁赢”转向“哪些条件必须被满足”。","Argument structure: (1) Opens with a familiar workplace clash; (2) Shows why position-fighting turns zero-sum; (3) Pivots the debate toward shared constraints."),
+    question:t("你最近卡住的一次方案争执，双方死守的分别是“具体做法”，还是背后还没说透的“风险担忧”？","In your last stalled debate, were both sides defending specific tactics, or unspoken fears underneath them?"),
+    clue:t("理解对方的需要并不等于立刻达成一致——它真正改变的是“我们到底在讨论什么”。","Understanding needs does not magically erase disagreement—it changes what the conversation is actually about.")
+  },
+  p5:{
+    clarify:t("表面安静不等于在倾听。如果脑子里一直在打下一句反驳的草稿，耳朵其实只处于待机状态。","Quietly waiting your turn is not listening. If you are rehearsing your rebuttal, your attention has already left the speaker."),
+    unpack:t("论证结构：① 揭穿“伪倾听” → ② 给出三个可捕捉的倾听锚点（重复词、强调的影响、未直说的顾虑）→ ③ 区分“诱导性提问”与“开放式提问”。","Argument structure: (1) Exposes performative listening; (2) Names three concrete cues to track; (3) Contrasts leading questions with open ones."),
+    question:t("你上次问出“你是不是觉得……”的时候，你是真的好奇，还是已经在替对方写好了答案？","The last time you asked 'Don't you think…?', were you genuinely curious, or steering toward a pre-written answer?"),
+    clue:t("顺着对方反复提到的那个词往下问具体环节和影响，往往比直接给建议更有效。","Following the exact phrase someone repeats—and asking what it affects—unlocks far more context than jumping to advice.")
+  },
+  p6:{
+    clarify:t("高频抽象词（压力大、太复杂、不靠谱）是沟通里最隐蔽的幻觉：双方说着同一个词，脑海里放着两部完全不同的电影。","Abstract shorthand ('too much pressure', 'too complex') creates a subtle illusion: two people using the same word while picturing entirely different realities."),
+    unpack:t("论证结构：① 拆解“压力很大”背后的多重可能 → ② 给出最短的落地路径：要一个最近发生的具体例子 + 它实际影响了什么。","Argument structure: (1) Unpacks one familiar phrase into multiple distinct causes; (2) Offers a simple grounding move: ask for one recent concrete example."),
+    question:t("如果团队里有人说“这个流程太重了”，你会直接删步骤，还是先请他指认最近一次卡住他的具体界面？","If a teammate says 'this process is too heavy,' would you cut steps immediately, or ask which exact moment slowed them down this week?"),
+    clue:t("对比三个选项的语气：哪一句没有预设评判，而是把抽象感受拉回了具体事实？","Compare the framing of the three questions: which one avoids judgment and brings an abstract feeling back to concrete events?")
+  },
+  p7:{
+    clarify:t("信息堆砌不等于清晰。听众最累的不是内容多，而是分不清你哪句是既定事实、哪句是个人推测、哪句需要他一起拍板。","More detail is not clarity. Listeners get exhausted when they cannot tell which sentence is observed fact, which is personal judgment, and which needs their input."),
+    unpack:t("论证结构：① 否定“一次说完=清晰” → ② 提出三层骨架（事实 → 判断 → 待确认问题）→ ③ 说明其真实价值：给不同意见提供具体落点。","Argument structure: (1) Rejects completeness as clarity; (2) Proposes a three-part spine (facts → judgment → open questions); (3) Explains how it anchors productive disagreement."),
+    question:t("翻开你上一封重要汇报或群消息，里面是不是把“我看到的”和“我觉得的”混在了同一句话里？","Look at your last important update: did you blend what you observed and what you concluded into the same sentence?"),
+    clue:t("清晰表达的首要目标不是“一次说服”，而是让双方先看清讨论的骨架。","Clear expression aims first to make the structure of the conversation visible, not to win in a single shot.")
+  },
+  p8:{
+    clarify:t("很多看似水火不容的意见（如效率 vs. 稳定），本质是各自守着一种重要价值。急着判谁对谁错，反而会丢掉另一半关键条件。","Clashes like speed vs. stability rarely mean one side is wrong; each protects a real value. Rushing to pick a winner discards half the constraints."),
+    unpack:t("论证结构：① 打破“差异=冲突”的二元假设 → ② 用效率/稳定示例转入条件与优先级 → ③ 提出更高阶的沟通目标：把差异说清楚，再决定协调或保留。","Argument structure: (1) Reframes difference from conflict to complementarity; (2) Illustrates with efficiency vs. stability; (3) Clarifies trade-offs before deciding."),
+    question:t("在你需要做取舍的项目里，你更习惯“快速统一口径”，还是先把彼此最不能让步的底线摊在桌面上？","When facing a tough trade-off, do you push for quick consensus, or lay out each side's non-negotiable constraints first?"),
+    clue:t("记住本段金句：理解差异，并不意味着必须消除差异。","Hold onto the anchor quote: understanding differences does not mean eliminating them.")
+  },
+  p9:{
+    clarify:t("全篇收束点：前面九段不是一套按部就班的 Checklist，而是一组随时可以切回去对照的观察透镜。","The closing turn: these nine passages are not a rigid checklist, but a set of lenses you can return to whenever a real conversation gets tangled."),
+    unpack:t("论证结构：① 将前八段收束为三条主线（事实与解释 / 倾听情境 / 结构表达）→ ② 把阅读终点从“记住结论”转向“带走更好的问题”。","Argument structure: (1) Synthesizes the three chapters into three reusable lenses; (2) Shifts the goal of reading from memorizing answers to asking sharper questions."),
+    question:t("读完这九段后，哪一个概念最能照见你最近正在经历的一段真实沟通？试着在下方手记里写下一句。","After reading all nine passages, which single lens best illuminates a real conversation you are having right now? Capture one line in your journal below."),
+    clue:t("这里没有标准答案——挑一个你最想回看重读的维度，顺着概念回声再走一遍原文。","There is no single right answer here—pick the lens you want to revisit and trace how it echoes back to earlier chapters.")
+  }
+};
+})();
