@@ -49,11 +49,12 @@ The goal is deeper understanding — **not a generated action plan or task list*
 
 **Live demo · Desktop reader**
 
-![Actual bilingual demo reader](assets/demo-reader-en.png)
+![Actual bilingual demo reader](assets/demo-reader-en-redesign.webp)
 
-The screenshot above is captured from the running demo, not a static concept mockup.
+The screenshot shows the running desktop demo. On a phone, the passage stays in one column and Contents and Journal open as compact sheets.
 
-- The original passage remains the visual focus.
+- Numbered paragraphs keep the original text in focus. Clarify, Unpack, and Question open directly under the selected paragraph.
+- Save a guide to the Journal, then return to its original paragraph from the saved entry.
 - One contextual question appears at a meaningful point.
 - Two to four choices open different ways to understand the idea.
 - Feedback is grounded in the passage and suggests related reading.
@@ -76,7 +77,7 @@ The public demo includes one original sample book, three chapters, nine reading 
 - Three reading directions.
 - Four interaction types: understanding, perspective comparison, situation connection, and further exploration.
 - Choice feedback and related-passage branches.
-- Chapter navigation and linear reading.
+- Chapter navigation, linear reading, and locally saved reading position.
 - Bookmarks, reading trail, and reading insights.
 - Bilingual switching with session state preserved.
 - Markdown reading-note export.

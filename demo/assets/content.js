@@ -94,6 +94,7 @@ window.GRC_MARGINALIA={
     clarify:t("作者并非否定“解释”的价值，而是划出一条边界：观察到的行为属于事实，对动机的推论属于解释。把两者混在一起，对方听到的就不再是事件，而是指责。","The author is not banning interpretation—only drawing a line between observable behavior and inferred motive, so dialogue stays anchored to events rather than accusations."),
     unpack:t("论证结构：① 用“迟到十分钟”给出极简反差样本 → ② 指出混淆两者的后果（讨论从事件滑向人身判断）→ ③ 提出目标：察觉解释发生的瞬间并留出修正空间。","Argument structure: (1) Contrasts a concrete observable event with a motive guess; (2) Shows the failure mode when both merge; (3) Reframes clarity as noticing when interpretation begins."),
     question:t("回想你最近一次感到被误解的对话：对方说出的是你可确认的“事实”，还是他直接跳到结论的“解释”？","Recall a recent misunderstanding: did the other person state an observable fact, or jump straight to an interpretation of your intent?"),
+    clueParaIdx:2,
     clue:t("先留意第三段最后一句：作者有没有要求我们“彻底消除解释”？答案就藏在对“空间”二字的强调里。","Look closely at the final sentence of paragraph 3: does the author ask us to eliminate interpretation, or to notice it?")
   },
   p2:{

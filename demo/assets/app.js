@@ -10,7 +10,7 @@
   // Esc-to-close bridge when embedded in Rizet House
   if (isEmbed) {
     window.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && document.activeElement?.tagName !== 'TEXTAREA') {
+      if (e.key === 'Escape' && !document.querySelector('dialog[open]') && document.activeElement?.tagName !== 'TEXTAREA') {
         try { window.parent.postMessage({ type: 'rizet-demo-close' }, '*'); } catch (_) {}
       }
     });
@@ -37,7 +37,7 @@
   const saved = loadSaved();
   const state = {
     lang: document.documentElement.lang.startsWith('en') ? 'en' : 'zh',
-    passageId: allPassages[0].id,
+    passageId: allPassages.some((p) => p.id === saved.passageId) ? saved.passageId : allPassages[0].id,
     visited: new Set(saved.visited || [allPassages[0].id]),
     lineFocus: false,
     selectedParaIdx: null,
@@ -49,19 +49,27 @@
     socraticRevealed: {}, // { [passageId]: true }
     notes: saved.notes || {}, // { [passageId]: string }
     savedExcerpts: saved.savedExcerpts || [], // [{ passageId, mode, text }]
+    drawer: null,
     toast: '',
   };
 
   let toastTimer = 0;
   function showToast(msg) {
     state.toast = msg;
-    render();
+    document.getElementById('grcStatus').textContent = msg;
+    if (document.querySelector('dialog[open]')) document.querySelector('dialog[open] .grc-drawer-status').textContent = msg;
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => { state.toast = ''; render(); }, 2200);
+    toastTimer = setTimeout(() => {
+      state.toast = '';
+      document.getElementById('grcStatus').textContent = '';
+      const drawerStatus = document.querySelector('.grc-drawer-status');
+      if (drawerStatus) drawerStatus.textContent = '';
+    }, 2200);
   }
 
   function saveState() {
     persistSaved({
+      passageId: state.passageId,
       visited: Array.from(state.visited),
       notes: state.notes,
       savedExcerpts: state.savedExcerpts,
@@ -74,6 +82,11 @@
       edition: 'READING EDITION · 01',
       toc: '目录 · 9 段精读',
       lineFocus: '焦点行',
+      contents: '目录',
+      close: '关闭',
+      source: '本段导读',
+      paragraph: '自然段',
+      revealNote: '打开第{n}段的导读',
       langSwitch: 'EN',
       interactHint: '点击正文任意段落可唤起「释义 / 拆解 / 追问」；点击绿色虚线词可追踪跨段概念回声',
       clarify: '释义',
@@ -81,6 +94,7 @@
       question: '追问',
       socraticKicker: 'SOCRATIC PAUSE · 苏格拉底停顿',
       clueTag: 'LAYER 01 · 思考线索',
+      clueSource: '回到第{n}自然段',
       revealBtn: '揭示作者论证 →',
       argTag: 'LAYER 02 · 作者论证',
       jumpNext: '顺着这条线索读下一段 →',
@@ -90,7 +104,7 @@
       tabEcho: '概念回声',
       tabJournal: '阅读手记',
       marginEmptyTitle: '安静留白区',
-      marginEmptyBody: '默认不打扰正文。点击左侧任意一段文字，选择「释义 / 拆解 / 追问」，边注会锚定在这里展开。',
+      marginEmptyBody: '点击正文的一段，选择释义、拆解或追问。导读会在原文下展开。',
       marginTag: 'MARGIN NOTE',
       backToText: '定位回原文',
       saveToJournal: '记入手记',
@@ -106,6 +120,11 @@
       edition: 'READING EDITION · 01',
       toc: 'CONTENTS · 9 PASSAGES',
       lineFocus: 'Line Focus',
+      contents: 'Contents',
+      close: 'Close',
+      source: 'Passage guide',
+      paragraph: 'Paragraph',
+      revealNote: 'Open guidance for paragraph {n}',
       langSwitch: '中文',
       interactHint: 'Click any paragraph for Clarify / Unpack / Question; click dotted olive terms for Concept Echoes.',
       clarify: 'Clarify',
@@ -113,6 +132,7 @@
       question: 'Question',
       socraticKicker: 'SOCRATIC PAUSE',
       clueTag: 'LAYER 01 · GUIDING CLUE',
+      clueSource: 'Return to paragraph {n}',
       revealBtn: "Reveal Author's Argument →",
       argTag: "LAYER 02 · AUTHOR'S ARGUMENT",
       jumpNext: 'Follow this thread →',
@@ -122,7 +142,7 @@
       tabEcho: 'Concept Echo',
       tabJournal: 'Journal',
       marginEmptyTitle: 'QUIET MARGIN',
-      marginEmptyBody: 'The margin stays calm by default. Click any paragraph on the page and choose Clarify, Unpack, or Question to anchor a note here.',
+      marginEmptyBody: 'Choose a paragraph, then Clarify, Unpack, or Question. Guidance opens beside the source text.',
       marginTag: 'MARGIN NOTE',
       backToText: 'Locate in text',
       saveToJournal: 'Save to journal',
@@ -143,38 +163,95 @@
   }
 
   function highlightConcepts(rawText) {
-    let html = escHtml(rawText);
-    const used = new Set();
+    // Select concept ranges in the original text, never within already-emitted markup.
+    const matches = [];
+    const text = state.lang === 'en' ? rawText.toLowerCase() : rawText;
     for (const c of CONCEPTS) {
-      const terms = c.terms[state.lang] || [];
-      for (const term of terms) {
-        if (used.has(c.id)) break;
-        const safe = term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-        const re = new RegExp(`(${safe})`, state.lang === 'en' ? 'i' : '');
-        if (re.test(html)) {
-          const activeCls = state.rightTab === 'echo' && state.activeConceptId === c.id ? ' is-active' : '';
-          html = html.replace(re, `<span class="grc-concept-term${activeCls}" data-concept="${c.id}">$1</span>`);
-          used.add(c.id);
-        }
+      for (const term of (c.terms[state.lang] || [])) {
+        const start = text.indexOf(state.lang === 'en' ? term.toLowerCase() : term);
+        if (start < 0) continue;
+        const end = start + term.length;
+        if (matches.some((m) => start < m.end && end > m.start)) continue;
+        matches.push({ start, end, id: c.id });
+        break;
       }
     }
-    return html;
+    let cursor = 0;
+    const html = matches.sort((a, b) => a.start - b.start).map(({ start, end, id }) => {
+      const active = state.rightTab === 'echo' && state.activeConceptId === id;
+      const segment = escHtml(rawText.slice(cursor, start));
+      cursor = end;
+      return `${segment}<button type="button" class="grc-concept-term${active ? ' is-active' : ''}" data-concept="${id}">${escHtml(rawText.slice(start, end))}</button>`;
+    }).join('');
+    return html + escHtml(rawText.slice(cursor));
   }
 
   function getPassage(id) {
     return allPassages.find((p) => p.id === id) || allPassages[0];
   }
 
-  function goToPassage(id, pulseFirst = false) {
+  const wide = window.matchMedia('(min-width: 1081px)');
+  const motion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth';
+  let drawerTrigger = null;
+
+  function goToPassage(id, anchor = null) {
     const target = getPassage(id);
     state.passageId = target.id;
     state.visited.add(target.id);
-    state.selectedParaIdx = pulseFirst ? 0 : null;
+    state.drawer = null;
+    state.selectedParaIdx = anchor;
     state.activeMode = null;
-    state.pulseParaIdx = pulseFirst ? 0 : null;
+    state.pulseParaIdx = anchor;
     saveState();
-    render();
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    render(null);
+    if (anchor !== null) locateParagraph(anchor);
+    else {
+      document.querySelector('.grc-heading')?.focus({ preventScroll: true });
+      window.scrollTo({ top: 0, behavior: motion() });
+    }
+  }
+
+  function locateParagraph(idx) {
+    const target = document.querySelector(`[data-para-toggle="${idx}"]`);
+    target?.focus({ preventScroll: true });
+    target?.closest('.grc-para-wrap')?.scrollIntoView({ behavior: motion(), block: 'center' });
+  }
+
+  function openDrawer(kind, trigger) {
+    drawerTrigger = trigger;
+    state.drawer = kind;
+  }
+
+  function closeDrawer() {
+    const trigger = drawerTrigger;
+    state.drawer = drawerTrigger = null;
+    render(null);
+    if (trigger) document.querySelector(trigger)?.focus({ preventScroll: true });
+  }
+
+  function savedItemTitle(item) {
+    const sp = getPassage(item.passageId);
+    const suffix = Number.isInteger(item.paraIdx) ? ` · §${String(item.paraIdx + 1).padStart(2, '0')}` : '';
+    return `${String(sp.globalIndex + 1).padStart(2, '0')} · ${L(sp.title)} · ${item.mode}${suffix}`;
+  }
+
+  function marginNote(p, idx, marg) {
+    if (state.selectedParaIdx !== idx || !state.activeMode || !marg[state.activeMode]) return '';
+    const modeLabel = t(state.activeMode);
+    const pid = String(idx + 1).padStart(2, '0');
+    const bodyText = L(marg[state.activeMode]);
+    const alreadySaved = state.savedExcerpts.some((x) => x.passageId === p.id && x.paraIdx === idx && x.text === bodyText);
+    return `
+      <section class="grc-note-card grc-inline-note" id="grcInlineNote" aria-labelledby="grcInlineNoteTitle">
+        <div class="grc-note-head" id="grcInlineNoteTitle">
+          <span>${t('source')} · ${modeLabel}</span>
+          <span>§${pid}</span>
+        </div>
+        <p class="grc-note-body" role="status">${escHtml(bodyText)}</p>
+        <div class="grc-note-actions">
+          <button type="button" class="grc-link-btn" data-act="save-margin" aria-disabled="${alreadySaved}">${alreadySaved ? t('savedToast') : t('saveToJournal')}</button>
+        </div>
+      </section>`;
   }
 
   function exportMarkdown() {
@@ -186,7 +263,8 @@
       lines.push(`## ${String(p.globalIndex + 1).padStart(2, '0')} · ${L(p.title)}`);
       if (note) lines.push('', note);
       for (const c of clips) {
-        lines.push('', `> [${c.mode.toUpperCase()}] ${c.text}`);
+        const anchor = Number.isInteger(c.paraIdx) ? ` · §${String(c.paraIdx + 1).padStart(2, '0')}` : '';
+        lines.push('', `> [${c.mode.toUpperCase()}${anchor}] ${c.text}`);
       }
       lines.push('');
     }
@@ -202,7 +280,17 @@
     showToast(t('exportedToast'));
   }
 
-  function render() {
+  function describeFocus(el) {
+    if (!el?.closest('#app')) return null;
+    if (el.id) return `#${CSS.escape(el.id)}`;
+    const attr = Array.from(el.attributes).find(({ name }) => name.startsWith('data-'));
+    if (!attr) return null;
+    const zone = el.closest('.grc-drawer, .grc-topbar, .grc-mobile-nav, .grc-sheet, .grc-toc, .grc-margin');
+    const parent = zone ? `.${CSS.escape(zone.classList[0])} ` : '';
+    return `${parent}[${attr.name}="${CSS.escape(attr.value)}"]`;
+  }
+
+  function render(focusSelector = describeFocus(document.activeElement)) {
     const p = getPassage(state.passageId);
     const marg = MARGINALIA[p.id] || {};
     const pct = Math.round((state.visited.size / allPassages.length) * 100);
@@ -216,30 +304,15 @@
     // Right rail body
     let rightHtml = '';
     if (state.rightTab === 'margin') {
-      if (state.selectedParaIdx !== null && state.activeMode && marg[state.activeMode]) {
-        const modeLabel = t(state.activeMode);
-        const excerpt = L(p.paragraphs[state.selectedParaIdx] || p.paragraphs[0]);
-        const bodyText = L(marg[state.activeMode]);
-        rightHtml = `
-          <div class="grc-note-card">
-            <div class="grc-note-head">
-              <span>${t('marginTag')} · ${modeLabel}</span>
-              <span>§0${state.selectedParaIdx + 1}</span>
-            </div>
-            <p class="grc-note-excerpt">“${escHtml(excerpt.slice(0, 68))}${excerpt.length > 68 ? '…' : ''}”</p>
-            <p class="grc-note-body">${escHtml(bodyText)}</p>
-            <div class="grc-note-actions">
-              <button type="button" class="grc-link-btn" data-act="locate-para">${t('backToText')}</button>
-              <button type="button" class="grc-link-btn" data-act="save-margin">${t('saveToJournal')}</button>
-            </div>
-          </div>`;
-      } else {
-        rightHtml = `
-          <div class="grc-margin-empty">
+      rightHtml = `
+        <div class="grc-margin-empty">
+          ${state.selectedParaIdx !== null ? `
+            <strong>${t('tabMargin')} · §${String(state.selectedParaIdx + 1).padStart(2, '0')}</strong>
+            <p>“${escHtml(L(p.paragraphs[state.selectedParaIdx]).slice(0, 68))}…”</p>
+            <button type="button" class="grc-link-btn" data-act="locate-para">${t('backToText')}</button>` : `
             <strong>${t('marginEmptyTitle')}</strong>
-            ${t('marginEmptyBody')}
-          </div>`;
-      }
+            <p>${t('marginEmptyBody')}</p>`}
+        </div>`;
     } else if (state.rightTab === 'echo') {
       const curConcept = CONCEPTS.find((c) => c.id === state.activeConceptId) || CONCEPTS[0];
       rightHtml = `
@@ -267,7 +340,7 @@
       const curNote = state.notes[p.id] || '';
       rightHtml = `
         <div class="grc-journal-box">
-          <div style="font-size:12.5px;color:var(--ink-muted);line-height:1.6;">${t('journalPrompt')}</div>
+          <label class="grc-journal-label" for="grcJournalInput">${t('journalPrompt')}</label>
           <textarea class="grc-journal-textarea" id="grcJournalInput" placeholder="${escHtml(t('journalPlaceholder'))}">${escHtml(curNote)}</textarea>
           <div style="display:flex;justify-content:space-between;align-items:center;">
             <span style="font:500 10.5px/1 var(--font-mono);color:var(--ink-muted);">LOCAL AUTO-SAVE</span>
@@ -277,51 +350,70 @@
             <div style="margin-top:8px;font:600 10.5px/1 var(--font-mono);letter-spacing:0.12em;color:var(--brass);">${t('savedHeader')} (${state.savedExcerpts.length})</div>
             <div class="grc-saved-list">
               ${state.savedExcerpts.map((item) => {
-                const sp = getPassage(item.passageId);
-                return `<div class="grc-saved-item"><div class="grc-saved-meta">${String(sp.globalIndex + 1).padStart(2, '0')} · ${escHtml(L(sp.title))} · ${escHtml(item.mode)}</div>${escHtml(item.text)}</div>`;
+                const meta = escHtml(savedItemTitle(item));
+                return `<div class="grc-saved-item">
+                  ${Number.isInteger(item.paraIdx) ? `<button type="button" class="grc-link-btn grc-saved-meta" data-saved-source="${item.passageId}:${item.paraIdx}">${meta}</button>` : `<div class="grc-saved-meta">${meta}</div>`}
+                  ${escHtml(item.text)}
+                </div>`;
               }).join('')}
             </div>` : ''}
         </div>`;
     }
 
+    const navHtml = `
+      <nav class="grc-toc${state.drawer === 'toc' ? ' in-drawer' : ''}" aria-label="${t('contents')}">
+        <div class="grc-toc-head">${t('toc')}</div>
+        ${BOOK.chapters.map((ch, ci) => `
+          <div class="grc-ch-group">
+            <div class="grc-ch-title">0${ci + 1} · ${escHtml(L(ch.title))}</div>
+            ${ch.passages.map((item) => {
+              const full = getPassage(item.id);
+              const active = item.id === p.id;
+              const visited = state.visited.has(item.id);
+              return `<button type="button" class="grc-p-link${active ? ' is-active' : ''}${visited ? ' is-visited' : ''}" ${active ? 'aria-current="location"' : ''} data-nav-passage="${item.id}"><span class="grc-p-num">${String(full.globalIndex + 1).padStart(2, '0')}</span><span>${escHtml(L(item.title))}</span></button>`;
+            }).join('')}
+          </div>`).join('')}
+      </nav>`;
+
+    const count = Object.values(state.notes).filter((v) => v.trim()).length + state.savedExcerpts.length;
+    const auxiliaryHtml = `
+      <aside class="grc-margin${state.drawer === 'notes' ? ' in-drawer' : ''}" aria-label="${t('tabMargin')}">
+        <div class="grc-margin-tabs">
+          ${['margin', 'echo', 'journal'].map((tab) => `<button type="button" aria-pressed="${state.rightTab === tab}" class="grc-mtab${state.rightTab === tab ? ' is-active' : ''}" data-tab="${tab}">${t('tab' + tab[0].toUpperCase() + tab.slice(1))}</button>`).join('')}
+        </div>
+        ${rightHtml}
+      </aside>`;
     const app = document.getElementById('app');
+    const drawerScroll = app.querySelector('.grc-drawer')?.scrollTop;
     app.innerHTML = `
       <div class="grc-shell">
         <header class="grc-topbar">
-          <div class="grc-brand">
-            <span class="grc-kicker">${t('edition')}</span>
-            <span class="grc-book-title">${escHtml(L(BOOK.title))}</span>
+          <div class="grc-topbar-inner">
+            <div class="grc-brand">
+              <span class="grc-kicker">${t('edition')}</span>
+              <span class="grc-book-title">${escHtml(L(BOOK.title))}</span>
+            </div>
+            <div class="grc-tools">
+              <button type="button" class="grc-pill${state.lineFocus ? ' is-active' : ''}" aria-pressed="${state.lineFocus}" data-act="toggle-focus">${t('lineFocus')}</button>
+              <button type="button" class="grc-pill" data-act="toggle-lang">${t('langSwitch')}</button>
+            </div>
           </div>
-          <div class="grc-tools">
-            <button type="button" class="grc-pill${state.lineFocus ? ' is-active' : ''}" data-act="toggle-focus">${t('lineFocus')}</button>
-            <button type="button" class="grc-pill${state.rightTab === 'echo' ? ' is-active' : ''}" data-tab="echo">${t('tabEcho')}</button>
-            <button type="button" class="grc-pill${state.rightTab === 'journal' ? ' is-active' : ''}" data-tab="journal">${t('tabJournal')} <span class="grc-pill-count">${Object.values(state.notes).filter((v) => v.trim()).length + state.savedExcerpts.length}</span></button>
-            <button type="button" class="grc-pill" data-act="toggle-lang">${t('langSwitch')}</button>
-          </div>
+          <div class="grc-progress-bar" role="progressbar" aria-label="${t('toc')}" aria-valuemin="0" aria-valuemax="${allPassages.length}" aria-valuenow="${state.visited.size}"><div class="grc-progress-fill" style="width:${pct}%"></div></div>
         </header>
-        <div class="grc-progress-bar"><div class="grc-progress-fill" style="width:${pct}%"></div></div>
+        <div class="grc-mobile-nav">
+          <button type="button" class="grc-pill" data-act="toc" aria-haspopup="dialog" aria-expanded="${state.drawer === 'toc'}">${t('contents')} <span class="grc-pill-count">${String(p.globalIndex + 1).padStart(2, '0')} / 09</span></button>
+          <button type="button" class="grc-pill" data-act="notes" aria-haspopup="dialog" aria-expanded="${state.drawer === 'notes'}">${t('tabJournal')} <span class="grc-pill-count">${count}</span></button>
+        </div>
 
         <main class="grc-stage">
-          <nav class="grc-toc" aria-label="Chapters">
-            <div class="grc-toc-head">${t('toc')}</div>
-            ${BOOK.chapters.map((ch, ci) => `
-              <div class="grc-ch-group">
-                <div class="grc-ch-title">0${ci + 1} · ${escHtml(L(ch.title))}</div>
-                ${ch.passages.map((item) => {
-                  const full = getPassage(item.id);
-                  const active = item.id === p.id;
-                  const visited = state.visited.has(item.id);
-                  return `<button type="button" class="grc-p-link${active ? ' is-active' : ''}${visited ? ' is-visited' : ''}" data-nav-passage="${item.id}"><span class="grc-p-num">${String(full.globalIndex + 1).padStart(2, '0')}</span><span>${escHtml(L(item.title))}</span></button>`;
-                }).join('')}
-              </div>`).join('')}
-          </nav>
+          ${state.drawer !== 'toc' ? navHtml : ''}
 
           <article class="grc-sheet${state.lineFocus ? ' is-line-focus' : ''}">
             <div class="grc-meta-row">
               <span class="grc-meta-accent">CHAPTER 0${p.chapterIndex + 1} · ${escHtml(L(p.chapterTitle))}</span>
               <span>${String(p.globalIndex + 1).padStart(2, '0')} / ${String(allPassages.length).padStart(2, '0')}</span>
             </div>
-            <h1 class="grc-heading">${escHtml(L(p.title))}</h1>
+            <h1 class="grc-heading" tabindex="-1">${escHtml(L(p.title))}</h1>
             <p class="grc-lead">${escHtml(L(p.lead))}</p>
             <p class="grc-interact-hint">${t('interactHint')}</p>
 
@@ -331,13 +423,13 @@
                 const isPulse = state.pulseParaIdx === idx;
                 return `
                   <div class="grc-para-wrap${isSel ? ' is-selected' : ''}${isPulse ? ' is-pulsing' : ''}" data-para-wrap="${idx}">
+                    <button type="button" class="grc-para-toggle" data-para-toggle="${idx}" aria-expanded="${isSel}" aria-label="${t('revealNote').replace('{n}', idx + 1)}"><span aria-hidden="true">${String(idx + 1).padStart(2, '0')}</span></button>
                     <p class="grc-para" data-para-idx="${idx}">${highlightConcepts(L(para))}</p>
                     ${isSel ? `
-                      <div class="grc-action-bar" role="toolbar">
-                        <button type="button" class="grc-action-btn${state.activeMode === 'clarify' ? ' is-active' : ''}" data-margin-mode="clarify">${t('clarify')}</button>
-                        <button type="button" class="grc-action-btn${state.activeMode === 'unpack' ? ' is-active' : ''}" data-margin-mode="unpack">${t('unpack')}</button>
-                        <button type="button" class="grc-action-btn${state.activeMode === 'question' ? ' is-active' : ''}" data-margin-mode="question">${t('question')}</button>
-                      </div>` : ''}
+                      <div class="grc-action-bar" role="group" aria-label="${t('paragraph')} ${idx + 1}">
+                        ${['clarify', 'unpack', 'question'].map((mode) => `<button type="button" aria-pressed="${state.activeMode === mode}" class="grc-action-btn${state.activeMode === mode ? ' is-active' : ''}" data-margin-mode="${mode}">${t(mode)}</button>`).join('')}
+                      </div>
+                      ${marginNote(p, idx, marg)}` : ''}
                   </div>`;
               }).join('')}
             </div>
@@ -349,7 +441,7 @@
               <p class="grc-socratic-q">${escHtml(L(p.node.question))}</p>
               <div class="grc-options">
                 ${p.node.options.map((opt, oi) => `
-                  <button type="button" class="grc-opt${pickedIdx === oi ? ' is-picked' : ''}" data-socratic-opt="${oi}">
+                  <button type="button" class="grc-opt${pickedIdx === oi ? ' is-picked' : ''}" aria-pressed="${pickedIdx === oi}" data-socratic-opt="${oi}">
                     <span class="grc-opt-key">${String.fromCharCode(65 + oi)}</span>
                     <span>${escHtml(L(opt.label))}</span>
                   </button>`).join('')}
@@ -358,6 +450,7 @@
                 <div class="grc-socratic-layer">
                   <div class="grc-layer-tag">${t('clueTag')}</div>
                   <div>${escHtml(L(marg.clue || pickedOpt.feedback))}</div>
+                  ${Number.isInteger(marg.clueParaIdx) ? `<div><button type="button" class="grc-link-btn grc-clue-source" data-clue-source="${marg.clueParaIdx}">${t('clueSource').replace('{n}', marg.clueParaIdx + 1)}</button></div>` : ''}
                   ${!isRevealed ? `<button type="button" class="grc-reveal-btn" data-act="reveal-socratic">${t('revealBtn')}</button>` : ''}
                 </div>` : ''}
               ${hasPicked && isRevealed ? `
@@ -374,29 +467,37 @@
             </footer>
           </article>
 
-          <aside class="grc-margin" aria-label="Marginalia">
-            <div class="grc-margin-tabs">
-              <button type="button" class="grc-mtab${state.rightTab === 'margin' ? ' is-active' : ''}" data-tab="margin">${t('tabMargin')}</button>
-              <button type="button" class="grc-mtab${state.rightTab === 'echo' ? ' is-active' : ''}" data-tab="echo">${t('tabEcho')}</button>
-              <button type="button" class="grc-mtab${state.rightTab === 'journal' ? ' is-active' : ''}" data-tab="journal">${t('tabJournal')}</button>
-            </div>
-            ${rightHtml}
-          </aside>
+          ${state.drawer !== 'notes' ? auxiliaryHtml : ''}
         </main>
       </div>
-      ${state.toast ? `<div class="grc-toast">${escHtml(state.toast)}</div>` : ''}`;
+      ${state.drawer ? `
+        <dialog class="grc-drawer" aria-labelledby="grcDrawerHeading">
+          <div class="grc-drawer-head">
+            <h2 id="grcDrawerHeading">${state.drawer === 'toc' ? t('contents') : t('tabMargin') + ' / ' + t('tabJournal')}</h2>
+            <button type="button" class="grc-pill" data-act="close-drawer" autofocus>${t('close')}</button>
+          </div>
+          ${state.drawer === 'toc' ? navHtml : auxiliaryHtml}
+          <div class="grc-drawer-status grc-toast" role="status">${escHtml(state.toast)}</div>
+        </dialog>` : ''}
+      <div class="grc-toast" role="status" id="grcStatus">${escHtml(state.toast)}</div>`;
 
     bindEvents();
+    const drawer = app.querySelector('.grc-drawer');
+    if (drawer) {
+      drawer.showModal();
+      if (drawerScroll != null) drawer.scrollTop = drawerScroll;
+    }
+    if (focusSelector) app.querySelector(focusSelector)?.focus({ preventScroll: true });
   }
 
   function bindEvents() {
     const app = document.getElementById('app');
 
     app.querySelectorAll('[data-nav-passage]').forEach((el) => {
-      el.addEventListener('click', () => goToPassage(el.dataset.navPassage, false));
+      el.addEventListener('click', () => goToPassage(el.dataset.navPassage));
     });
     app.querySelectorAll('[data-jump-passage]').forEach((el) => {
-      el.addEventListener('click', () => goToPassage(el.dataset.jumpPassage, true));
+      el.addEventListener('click', () => goToPassage(el.dataset.jumpPassage, 0));
     });
     app.querySelectorAll('[data-tab]').forEach((el) => {
       el.addEventListener('click', () => {
@@ -409,7 +510,8 @@
         e.stopPropagation();
         state.activeConceptId = el.dataset.concept;
         state.rightTab = 'echo';
-        render();
+        if (!wide.matches) openDrawer('notes', describeFocus(el));
+        render(wide.matches ? undefined : '.grc-drawer [data-act=close-drawer]');
       });
     });
     app.querySelectorAll('[data-pick-concept]').forEach((el) => {
@@ -418,14 +520,21 @@
         render();
       });
     });
+    function selectPara(idx, canClose) {
+      state.selectedParaIdx = canClose && state.selectedParaIdx === idx ? null : idx;
+      state.activeMode = null;
+      state.pulseParaIdx = null;
+      state.rightTab = 'margin';
+      render(`[data-para-toggle="${idx}"]`);
+    }
+    app.querySelectorAll('[data-para-toggle]').forEach((el) => {
+      el.addEventListener('click', () => selectPara(Number(el.dataset.paraToggle), true));
+    });
     app.querySelectorAll('[data-para-idx]').forEach((el) => {
       el.addEventListener('click', () => {
         const idx = Number(el.dataset.paraIdx);
-        state.selectedParaIdx = idx;
-        state.pulseParaIdx = null;
-        if (!state.activeMode) state.activeMode = 'clarify';
-        state.rightTab = 'margin';
-        render();
+        if (!window.getSelection()?.isCollapsed || state.selectedParaIdx === idx) return;
+        selectPara(idx, false);
       });
     });
     app.querySelectorAll('[data-margin-mode]').forEach((el) => {
@@ -453,24 +562,58 @@
       document.documentElement.lang = state.lang === 'zh' ? 'zh-CN' : 'en';
       render();
     });
+    app.querySelector('[data-clue-source]')?.addEventListener('click', (event) => {
+      const idx = Number(event.currentTarget.dataset.clueSource);
+      state.selectedParaIdx = state.pulseParaIdx = idx;
+      state.activeMode = null;
+      state.rightTab = 'margin';
+      render(null);
+      locateParagraph(idx);
+    });
     app.querySelector('[data-act="reveal-socratic"]')?.addEventListener('click', () => {
       state.socraticRevealed[state.passageId] = true;
       render();
     });
     app.querySelector('[data-act="locate-para"]')?.addEventListener('click', () => {
       state.pulseParaIdx = state.selectedParaIdx;
-      render();
-      const target = document.querySelector(`[data-para-wrap="${state.selectedParaIdx}"]`);
-      if (target) target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      state.drawer = drawerTrigger = null;
+      render(null);
+      locateParagraph(state.selectedParaIdx);
     });
-    app.querySelector('[data-act="save-margin"]')?.addEventListener('click', () => {
+    app.querySelectorAll('[data-saved-source]').forEach((el) => {
+      el.addEventListener('click', () => {
+        const [id, index] = el.dataset.savedSource.split(':');
+        goToPassage(id, Number(index));
+      });
+    });
+    app.querySelector('[data-act="save-margin"]')?.addEventListener('click', (event) => {
+      if (event.currentTarget.getAttribute('aria-disabled') === 'true') return;
       const marg = MARGINALIA[state.passageId] || {};
       const body = L(marg[state.activeMode] || '');
       if (body) {
-        state.savedExcerpts.unshift({ passageId: state.passageId, mode: t(state.activeMode), text: body });
+        state.savedExcerpts.unshift({ passageId: state.passageId, paraIdx: state.selectedParaIdx, mode: t(state.activeMode), text: body });
         saveState();
+        render();
         showToast(t('savedToast'));
       }
+    });
+    app.querySelector('[data-act="toc"]')?.addEventListener('click', () => {
+      openDrawer('toc', '[data-act="toc"]');
+      render('.grc-drawer [aria-current="location"]');
+    });
+    app.querySelector('[data-act="notes"]')?.addEventListener('click', () => {
+      openDrawer('notes', '[data-act="notes"]');
+      state.rightTab = 'journal';
+      render('.grc-drawer [data-act="close-drawer"]');
+    });
+    app.querySelector('[data-act="close-drawer"]')?.addEventListener('click', closeDrawer);
+    const drawer = app.querySelector('.grc-drawer');
+    drawer?.addEventListener('cancel', (event) => {
+      event.preventDefault();
+      closeDrawer();
+    });
+    drawer?.addEventListener('click', (event) => {
+      if (event.target === drawer && event.clientY < drawer.getBoundingClientRect().top) closeDrawer();
     });
     app.querySelector('[data-act="export-md"]')?.addEventListener('click', exportMarkdown);
 
@@ -483,5 +626,8 @@
     }
   }
 
+  wide.addEventListener('change', () => {
+    if (wide.matches && state.drawer) closeDrawer();
+  });
   render();
 })();
