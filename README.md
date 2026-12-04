@@ -49,11 +49,12 @@ The goal is deeper understanding — **not a generated action plan or task list*
 
 **Live demo · Desktop reader**
 
-![Actual bilingual demo reader](assets/demo-reader-en-redesign.webp)
+![Actual bilingual demo reader](assets/demo-reader-en-folio.webp)
 
-The screenshot shows the running desktop demo. On a phone, the passage stays in one column and Contents and Journal open as compact sheets.
+The screenshot shows the first choice in the running desktop demo. The book stays on a single page on desktop and mobile; turn pages with the buttons or arrow keys.
 
-- Numbered paragraphs keep the original text in focus. Clarify, Unpack, and Question open directly under the selected paragraph.
+- Use “Open guide” beside the highlighted sentence to explore. The two choices, guidance, and result share one paper dialog.
+- Paragraph notes, contextual questions, Contents, and Journal open only on request.
 - Save a guide to the Journal, then return to its original paragraph from the saved entry.
 - One contextual question appears at a meaningful point.
 - Two to four choices open different ways to understand the idea.
@@ -95,6 +96,10 @@ The full product is centered on **the reader's own books**:
 - Reader-controlled bookmarks, notes, export, and deletion.
 
 Scanned PDF/OCR, social reading, gamification, cross-book synthesis, and task generation are outside the first MVP.
+
+## What changed: on-demand guidance
+
+In the first sample passage, select how to read the highlighted sentence, read the resulting note and quoted source, then make a second choice. The offline simulated guidance recommends a direction based on your first choice and what you want to read next. You can follow or override it, change either choice, and resume after folding back to the book. The journal saves anchored notes and completed paths; everything runs locally without an AI service.
 
 ## Run locally
 
