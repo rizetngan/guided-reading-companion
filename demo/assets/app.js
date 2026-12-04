@@ -857,7 +857,7 @@
                 const isSel = state.selectedParaIdx === idx;
                 const isPulse = state.pulseParaIdx === idx;
                 return `
-                  <div class="grc-para-wrap${isSel ? ' is-selected' : ''}${isPulse ? ' is-pulsing' : ''}" data-para-wrap="${idx}" data-leaf-key="p${idx}">
+                  <div class="grc-para-wrap${isFolio ? ' folio-para-wrap' : ''}${isSel ? ' is-selected' : ''}${isPulse ? ' is-pulsing' : ''}" data-para-wrap="${idx}" data-leaf-key="p${idx}">
                     ${isFolio?`<button type="button" class="grc-para-toggle folio-sr-para" data-para-toggle="${idx}" aria-haspopup="dialog" aria-label="${t('revealNote').replace('{n}', idx + 1)}"><span aria-hidden="true">${icon('plus')}</span></button>`:`<button type="button" class="grc-para-toggle" data-para-toggle="${idx}" aria-haspopup="dialog" aria-label="${t('revealNote').replace('{n}', idx + 1)}" data-tip="${t('openPara')}"><span aria-hidden="true">${icon('plus')}</span></button>`}
                     ${isFolio?`<div class="folio-anchor-card">
                       <p class="grc-para folio-anchor" id="folioAnchor">${escHtml(L(para))}</p>
