@@ -101,9 +101,12 @@
       lineFocus: '焦点行',
       contents: '目录',
       close: '关闭',
-      source: '本段导读',
+      source: '原文出处',
       paragraph: '自然段',
-      revealNote: '打开第{n}段的导读',
+      paragraphTools: '段落探索',
+      paraActions: '围绕这段文字',
+      openPara: '展开段落探索',
+      revealNote: '展开第{n}段的探索',
       langSwitch: 'EN',
       interactHint: '点击正文任意段落可唤起「释义 / 拆解 / 追问」；点击绿色虚线词可追踪跨段概念回声',
       clarify: '释义',
@@ -117,11 +120,11 @@
       jumpNext: '顺着这条线索读下一段 →',
       prev: '← 上一段',
       next: '下一段 →',
-      tabMargin: '页边注',
+      tabMargin: '段落探索',
       tabEcho: '概念回声',
       tabJournal: '阅读手记',
-      marginEmptyTitle: '安静留白区',
-      marginEmptyBody: '点击正文的一段，选择释义、拆解或追问。导读会在原文下展开。',
+      marginEmptyTitle: '选择一段原文',
+      marginEmptyBody: '查看释义、拆解或追问。',
       marginTag: 'MARGIN NOTE',
       backToText: '定位回原文',
       saveToJournal: '记入手记',
@@ -131,7 +134,7 @@
       journalPlaceholder: '例如：我刚才把对方的“语气急”当成了事实，其实只是我的解释……',
       exportMd: '导出手记 (.md)',
       exportedToast: '已导出 Markdown 阅读手记',
-      savedHeader: '已收录的边注摘录',
+      savedHeader: '已收录的段落摘录',
     },
     en: {
       edition: 'READING EDITION · 01',
@@ -139,9 +142,12 @@
       lineFocus: 'Line Focus',
       contents: 'Contents',
       close: 'Close',
-      source: 'Passage guide',
+      source: 'Original source',
       paragraph: 'Paragraph',
-      revealNote: 'Open guidance for paragraph {n}',
+      paragraphTools: 'Passage tools',
+      paraActions: 'Explore this passage',
+      openPara: 'Open passage tools',
+      revealNote: 'Explore paragraph {n}',
       langSwitch: '中文',
       interactHint: 'Click any paragraph for Clarify / Unpack / Question; click dotted olive terms for Concept Echoes.',
       clarify: 'Clarify',
@@ -155,11 +161,11 @@
       jumpNext: 'Follow this thread →',
       prev: '← Previous',
       next: 'Next →',
-      tabMargin: 'Marginalia',
+      tabMargin: 'Passage tools',
       tabEcho: 'Concept Echo',
       tabJournal: 'Journal',
-      marginEmptyTitle: 'QUIET MARGIN',
-      marginEmptyBody: 'Choose a paragraph, then Clarify, Unpack, or Question. Guidance opens beside the source text.',
+      marginEmptyTitle: 'Choose a passage',
+      marginEmptyBody: 'Clarify, unpack, or question the source text.',
       marginTag: 'MARGIN NOTE',
       backToText: 'Locate in text',
       saveToJournal: 'Save to journal',
@@ -169,7 +175,7 @@
       journalPlaceholder: 'e.g., I treated someone’s rushed tone as a fact when it was only my interpretation…',
       exportMd: 'Export Journal (.md)',
       exportedToast: 'Exported Markdown reading journal',
-      savedHeader: 'Collected Marginalia',
+      savedHeader: 'Saved passage excerpts',
     },
   };
 
@@ -188,7 +194,7 @@
     altA:['他晚到了十分钟','They arrived ten minutes late'], altB:['他一定不重视约定','They must not value the meeting'],
     altWhy:['晚到的时间仍可核对。“路上堵车”是新增的解释；要确认迟到原因，还需要更多信息。','The delay is still observable. Traffic is a new explanation. More information is needed to confirm the reason.'],
     note:['手记','Notebook'], write:['写一条手记','Write a note'], edit:['编辑手记','Edit note'], prompt:['从这句话出发，写一个例子、判断或问题。','Capture an example, a judgment, or a question from this sentence.'],
-    save:['保存手记','Save note'], cancel:['取消','Cancel'], source:['出处：','Source: '], demo:['原创样书 · 预设探索内容','Original sample book · prepared guidance'],
+    save:['保存手记','Save note'], cancel:['取消','Cancel'], source:['出处：','Source: '],
     bookmark:['添加书签','Add bookmark'], unbookmark:['移除书签','Remove bookmark'], bookmarks:['书签','Bookmarks'], more:['更多阅读选项','More reading options']
   };
   const F=k=>words[k][state.lang==='zh'?0:1];
@@ -306,14 +312,12 @@
   function renderSimulation(f){
     const rec=recommend(f.first,f.intent);
     return `<aside class="route-ai" aria-labelledby="route-ai-label">
-      <strong id="route-ai-label">${simName('AI 模拟引导','Simulated AI guidance')}</strong>
-      <small>${simName('依你的选择调整建议，不调用在线 AI。','Local guidance adapts to your choices; no online AI is used.')}</small>
+      <strong id="route-ai-label">${simName('AI 模拟推荐','Simulated AI recommendation')}</strong>
       <div class="route-ai-prefs" role="group" aria-label="${simName('调整阅读侧重','Adjust what to focus on')}">
         <button type="button" data-guide-intent="example" aria-pressed="${f.intent==='example'}">${simName('更想看例子','More examples')}</button>
         <button type="button" data-guide-intent="text" aria-pressed="${f.intent==='text'}">${simName('想多读原文','More original text')}</button>
       </div>
-      <div role="status"><b>${simName('建议：','Suggested: ')}${escHtml(L(routes[f.first].next[rec.k].label))}</b><p>${escHtml(L(rec.why))}</p></div>
-      <button class="folio-secondary route-primary" type="button" data-guide-choice="${rec.k}" data-accept-recommendation>${simName('按建议继续','Follow this suggestion')} ${icon('arrow')}</button>
+      <div role="status"><b>${simName('建议方向：','Suggested route: ')}${escHtml(L(routes[f.first].next[rec.k].label))}</b><p>${escHtml(L(rec.why))}</p></div>
     </aside>`;
   }
   function choiceSheet(round){
@@ -322,7 +326,11 @@
     return `<div class="route-sheet">
       <p class="route-kicker">${round===1?R('round1'):R('round2')}</p>
       <h2 id="routeQuestion" tabindex="-1">${R(round===1?'pick1':'pick2')}</h2>
-      ${round===1?`<blockquote>${escHtml(L(p.paragraphs[0]))}</blockquote>`:`<p class="route-current">${R('trail')} · ${escHtml(L(routes[f.first].label))}</p>`}
+      <figure class="route-source route-source-origin">
+        <figcaption><b>${R('original')}</b> · ${escHtml(chapter(p))}《${escHtml(L(p.chapterTitle))}》 · ${escHtml(L(p.title))} §01</figcaption>
+        <blockquote>${escHtml(L(p.paragraphs[0]))}</blockquote>
+      </figure>
+      ${round===2?`<p class="route-current">${R('trail')} · ${escHtml(L(routes[f.first].label))}</p>`:''}
       ${round===1&&f.first?`<p class="route-current">${R('changeConfirm')}</p>`:''}
       ${round===2?renderSimulation(f):''}
       <div class="route-choices">
@@ -446,7 +454,7 @@
     return `
       <section class="grc-note-card grc-inline-note" id="grcInlineNote" aria-labelledby="grcInlineNoteTitle">
         <div class="grc-note-head" id="grcInlineNoteTitle">
-          <span>${t('source')} · ${modeLabel}</span>
+          <span>${modeLabel}</span>
           <span>§${pid}</span>
         </div>
         <p class="grc-note-body" role="status">${escHtml(bodyText)}</p>
@@ -535,7 +543,7 @@
     const splitOversize=(block)=>{
       let target=block.matches('p,blockquote')?block:block.querySelector('.grc-para,.grc-lead,blockquote');
       if(!target)return [block];
-      if(target.id==='folioAnchor')target=target.querySelector('mark');
+      if(target.id==='folioAnchor'&&target.querySelector('mark'))target=target.querySelector('mark');
       // Split at rendered line boundaries. Range preserves the original inline text and concept controls.
       const childNodes=[...target.childNodes];
       if(!originals.has(target))originals.set(target,childNodes);
@@ -795,7 +803,7 @@
       <button type="button" class="grc-pill" data-act="show-journal" >${t('tabJournal')} · ${count+Object.keys(state.folioNotes).length}</button>
       <button type="button" class="grc-pill" data-act="show-echo">${t('tabEcho')}</button>
       <button type="button" class="grc-pill" aria-pressed="${state.lineFocus}" data-act="toggle-focus">${t('lineFocus')}</button>
-      <button type="button" class="grc-pill" data-act="toggle-lang">${t('langSwitch')}</button><p>${F('demo')}</p>
+      <button type="button" class="grc-pill" data-act="toggle-lang">${t('langSwitch')}</button>
     </div>`;
     const app = document.getElementById('app');
     const oldDrawer=app.querySelector('.grc-drawer');
@@ -836,8 +844,8 @@
                 const isPulse = state.pulseParaIdx === idx;
                 return `
                   <div class="grc-para-wrap${isSel ? ' is-selected' : ''}${isPulse ? ' is-pulsing' : ''}" data-para-wrap="${idx}" data-leaf-key="p${idx}">
-                    <button type="button" class="grc-para-toggle${isFolio?' folio-sr-para':''}" data-para-toggle="${idx}" aria-haspopup="dialog" aria-label="${t('revealNote').replace('{n}', idx + 1)}"><span aria-hidden="true">${simName('页边注','Note')}</span></button>
-                    ${isFolio?`<p class="grc-para folio-anchor" id="folioAnchor"><mark>${escHtml(L(para))}</mark><button type="button" class="folio-disclosure" id="guideEntry" data-act="folio-open" aria-haspopup="dialog">${icon('plus')}<span>${state.folio.first?simName('继续导读','Resume guide'):simName('打开导读','Open guide')}</span></button></p>`:`<p class="grc-para" data-para-idx="${idx}">${highlightConcepts(L(para))}</p>`}
+                    ${isFolio?`<button type="button" class="grc-para-toggle folio-guide-trigger" id="guideEntry" data-act="folio-open" aria-haspopup="dialog" aria-label="${state.folio.first?simName('继续阅读引导','Resume reading guide'):simName('打开阅读引导','Open reading guide')}" data-tip="${state.folio.first?simName('继续导读','Resume guide'):simName('阅读引导','Reading guide')}">${icon('plus')}</button><button type="button" class="grc-para-toggle folio-sr-para" data-para-toggle="${idx}" aria-haspopup="dialog" aria-label="${t('revealNote').replace('{n}', idx + 1)}"><span aria-hidden="true">${icon('plus')}</span></button>`:`<button type="button" class="grc-para-toggle" data-para-toggle="${idx}" aria-haspopup="dialog" aria-label="${t('revealNote').replace('{n}', idx + 1)}" data-tip="${t('openPara')}"><span aria-hidden="true">${icon('plus')}</span></button>`}
+                    ${isFolio?`<p class="grc-para folio-anchor" id="folioAnchor">${escHtml(L(para))}</p>`:`<p class="grc-para" data-para-idx="${idx}">${highlightConcepts(L(para))}</p>`}
                     ${state.sourceReturn?.target===p.id&&state.sourceReturn.idx===idx?`<button type="button" class="folio-link source-back" data-act="guide-back" aria-haspopup="dialog">${simName('↶ 返回刚才的导读','↶ Back to the guide')}</button>`:''}
                   </div>`;
               }).join('')}
@@ -861,12 +869,19 @@
       ${state.drawer ? `
         <dialog class="grc-drawer paper-dialog${guideDrawer?' route-dialog':''}" data-kind="${state.drawer}" aria-labelledby="${dialogTitle}">
           <div class="grc-drawer-head">
-            <h2 id="grcDrawerHeading">${guideDrawer?R('guide'):state.drawer==='socratic'?simName('想一想','Reflect on this'):state.drawer==='toc'?t('contents'):state.drawer==='menu'?F('more'):state.drawer==='folio-note'?F('note'):state.drawer==='para'?t('tabMargin'):state.rightTab==='journal'?t('tabJournal'):t('tabEcho')}</h2>
+            <h2 id="grcDrawerHeading">${guideDrawer?R('guide'):state.drawer==='socratic'?simName('想一想','Reflect on this'):state.drawer==='toc'?t('contents'):state.drawer==='menu'?F('more'):state.drawer==='folio-note'?F('note'):state.drawer==='para'?t('paragraphTools'):state.rightTab==='journal'?t('tabJournal'):t('tabEcho')}</h2>
             <button type="button" class="grc-pill dialog-close" data-act="close-drawer" autofocus>${t('close')}</button>
           </div>
-          ${state.drawer==='choice1'?choiceSheet(1):state.drawer==='choice2'?choiceSheet(2):state.drawer==='guide1'?exploration(1):state.drawer==='guide2'?exploration(2):state.drawer==='socratic'?inquiryHtml:state.drawer==='toc'?navHtml:state.drawer==='menu'?menuHtml:state.drawer==='folio-note'?folioNoteForm(state.folio):state.drawer==='para'?`<div class="paper-excerpt">${escHtml(L(p.paragraphs[state.selectedParaIdx]))}</div><div class="grc-action-bar" role="group" aria-label="${t('tabMargin')}">
-      ${['clarify','unpack','question'].map(mode=>`<button type="button" aria-pressed="${state.activeMode===mode}" class="grc-action-btn" data-margin-mode="${mode}">${t(mode)}</button>`).join('')}
-    </div>${marginNote(p,state.selectedParaIdx,marg)}`:auxiliaryHtml}
+          ${state.drawer==='choice1'?choiceSheet(1):state.drawer==='choice2'?choiceSheet(2):state.drawer==='guide1'?exploration(1):state.drawer==='guide2'?exploration(2):state.drawer==='socratic'?inquiryHtml:state.drawer==='toc'?navHtml:state.drawer==='menu'?menuHtml:state.drawer==='folio-note'?folioNoteForm(state.folio):state.drawer==='para'?`<section class="paper-source" aria-label="${R('original')}">
+      <div class="paper-section-label"><span>${R('original')}</span><span>§${String(state.selectedParaIdx+1).padStart(2,'0')}</span></div>
+      <blockquote class="paper-excerpt">${escHtml(L(p.paragraphs[state.selectedParaIdx]))}</blockquote>
+    </section>
+    <section class="paper-tool-group" aria-label="${t('paragraphTools')}">
+      <div class="paper-section-label">${t('paraActions')}</div>
+      <div class="grc-action-bar" role="group" aria-label="${t('paragraphTools')}">
+        ${['clarify','unpack','question'].map(mode=>`<button type="button" aria-pressed="${state.activeMode===mode}" class="grc-action-btn" data-margin-mode="${mode}">${t(mode)}</button>`).join('')}
+      </div>
+    </section>${marginNote(p,state.selectedParaIdx,marg)}`:auxiliaryHtml}
           <div class="grc-drawer-status grc-toast" role="status">${escHtml(state.toast)}</div>
         </dialog>` : ''}
       <div class="grc-toast" role="status" id="grcStatus">${escHtml(state.toast)}</div>`;
