@@ -410,3 +410,298 @@ html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
 /* Keep the sheet's close action reachable while its content scrolls. */
 .paper-dialog .grc-drawer-head{position:sticky;top:0;z-index:6}
 @media(max-width:800px){.paper-dialog .grc-drawer-head{margin-inline:-18px;padding-inline:18px}}
+
+
+/* Guided-reading entry: one action belongs to the source passage itself. */
+.folio-para-wrap{
+  display:block;
+  grid-template-columns:minmax(0,1fr);
+  margin-inline-start:0;
+}
+.folio-para-wrap .folio-anchor-card{
+  width:min(100%,42rem);
+  overflow:hidden;
+  border:1px solid #d7b88f;
+  border-radius:7px;
+  background:linear-gradient(135deg,#f4e1c3e8 0%,#f8ecd9d9 100%);
+  box-shadow:0 2px 8px #7c532018,inset 0 1px #fff8e7a8;
+}
+.folio-para-wrap .folio-anchor{
+  max-width:none;
+  padding:13px 17px 10px;
+  background:transparent;
+}
+.folio-anchor-action{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  width:100%;
+  min-height:46px;
+  margin:0;
+  padding:8px 16px;
+  border:0;
+  border-top:1px solid #c9a57b70;
+  border-radius:0;
+  background:#fff8ec4d;
+  color:#874326;
+  text-align:left;
+  font:650 14px/1.35 var(--font-body);
+  transition:background-color .18s ease,color .18s ease;
+}
+.folio-anchor-action:hover{background:#f0d8b8b8;color:#71391f}
+.folio-anchor-action:active{background:#e8cba6}
+.folio-anchor-action:focus-visible{outline:2px solid #a65332;outline-offset:-3px}
+.folio-anchor-action-label{display:inline-flex;align-items:center;gap:9px;min-width:0}
+.folio-anchor-action-label .folio-icon{width:19px;height:19px;flex:none}
+.folio-anchor-action>.folio-icon{width:18px;height:18px;flex:none}
+.folio-para-wrap .folio-sr-para{position:absolute}
+
+/* Guided modal: explicit reading stage, selectable cards, and one clear commit action. */
+.paper-dialog .grc-drawer-head h2{
+  color:#713b26;
+  font:650 15px/1.3 var(--font-body);
+  letter-spacing:.025em;
+}
+.paper-dialog .dialog-close{
+  display:grid;
+  place-items:center;
+  width:38px;
+  min-width:38px;
+  min-height:38px;
+  padding:0;
+  border:1px solid #c5a57a8c;
+  border-radius:50%;
+  background:#fff8ed75;
+  color:#78452d;
+}
+.paper-dialog .dialog-close .folio-icon{width:16px;height:16px}
+.route-sheet{display:grid;gap:11px}
+.route-sheet>.route-kicker{
+  margin:0;
+  color:#9a5635;
+  font:650 12px/1.4 var(--font-body);
+  letter-spacing:.035em;
+}
+.route-sheet>h2{
+  margin:0;
+  color:var(--ink);
+  font:750 clamp(23px,3vw,30px)/1.28 var(--font-body);
+}
+.route-intro{
+  margin:-3px 0 1px;
+  color:var(--ink-muted);
+  font:500 14px/1.55 var(--font-body);
+}
+.route-source-origin{
+  margin:2px 0 3px;
+  padding:9px 12px 10px;
+  border-inline-start:2px solid #bb9062;
+  border-radius:0 4px 4px 0;
+  background:#fff9ee82;
+}
+.route-source-origin figcaption{
+  color:#884b2d;
+  font:650 11.5px/1.45 var(--font-body);
+}
+.route-source-origin blockquote{
+  margin:5px 0 0;
+  color:var(--ink-body);
+  font:500 14px/1.62 var(--font-body);
+}
+.route-current.route-path-chip{
+  display:inline-flex;
+  align-self:start;
+  width:max-content;
+  max-width:100%;
+  margin:0;
+  padding:5px 10px;
+  border-radius:999px;
+  background:#efd7b7a8;
+  color:#80502f;
+  font:600 12px/1.35 var(--font-body);
+}
+.route-choices{display:grid;gap:9px;margin:0}
+.route-choices button.route-choice{
+  display:grid;
+  grid-template-columns:34px minmax(0,1fr) 20px;
+  align-items:center;
+  gap:12px;
+  width:100%;
+  min-height:72px;
+  padding:11px 13px;
+  border:1px solid #d7bb98;
+  border-radius:7px;
+  background:#fffaf0b8;
+  color:var(--ink);
+  text-align:left;
+  font:600 16px/1.35 var(--font-body);
+  transition:background-color .18s ease,border-color .18s ease,box-shadow .18s ease,transform .18s ease;
+}
+.route-choices button.route-choice:hover{
+  border-color:#b97d50;
+  background:#f8ead7;
+}
+.route-choices button.route-choice:active{transform:translateY(1px)}
+.route-choice-icon{
+  display:grid;
+  place-items:center;
+  width:32px;
+  height:32px;
+  color:#96552f;
+}
+.route-choice-icon .folio-icon{width:25px;height:25px;stroke-width:1.55}
+.route-choice-copy{display:block;min-width:0}
+.route-choice-copy b{display:block;font-weight:700}
+.route-choice-copy small{
+  display:block;
+  margin-top:4px;
+  color:var(--ink-muted);
+  font:500 12.5px/1.48 var(--font-body);
+}
+.route-choice-radio{
+  position:relative;
+  display:block;
+  width:19px;
+  height:19px;
+  border:1.5px solid #c8b79f;
+  border-radius:50%;
+  background:#fffdf7;
+}
+.route-choice[aria-pressed=true]{
+  border-color:#ae6c43!important;
+  background:#f5e5d0!important;
+  box-shadow:0 0 0 2px #b97d5020;
+}
+.route-choice[aria-pressed=true] .route-choice-radio{border-color:#a65332}
+.route-choice[aria-pressed=true] .route-choice-radio::after{
+  position:absolute;
+  inset:4px;
+  border-radius:50%;
+  background:#a65332;
+  content:"";
+}
+.route-ai{
+  margin:2px 0 0;
+  padding:12px 14px;
+  border:1px solid #c6a27e;
+  border-radius:6px;
+  background:#f5e6d4ad;
+}
+.route-ai>strong{display:block;margin-bottom:1px}
+.route-ai-prefs button{min-height:38px;padding-inline:10px}
+.route-choice-actions{
+  display:flex;
+  flex-direction:column;
+  align-items:stretch;
+  justify-content:center;
+  gap:8px;
+  margin:3px 0 0;
+  padding:13px 0 0;
+  border-top:1px solid #b78e6471;
+}
+.route-choice-actions .route-primary{
+  width:min(100%,340px);
+  min-height:48px;
+  align-self:center;
+  border-radius:6px;
+  font:650 15px/1.3 var(--font-body);
+}
+.route-choice-actions .route-primary:disabled{
+  cursor:not-allowed;
+  opacity:.42;
+  filter:saturate(.55);
+}
+.route-choice-actions .folio-link{
+  align-self:center;
+  min-height:32px;
+  padding:3px 8px;
+  font-size:12px;
+}
+.paper-guide .route-lead{
+  display:block;
+  padding:4px 0 0;
+}
+.paper-guide .route-lead .route-kicker{
+  margin:0 0 9px;
+  color:#985533;
+  font:650 12px/1.4 var(--font-body);
+}
+.paper-guide .route-lead h2{
+  margin:0 0 10px;
+  color:var(--ink);
+  font:750 clamp(24px,3.1vw,33px)/1.25 var(--font-body);
+}
+.paper-guide .route-lead>p:last-child{
+  margin:0;
+  color:var(--ink-body);
+  font:500 clamp(16px,1.35vw,18px)/1.68 var(--font-body);
+}
+.paper-guide .route-source{
+  margin-top:14px;
+  padding:10px 13px 9px;
+  border:1px solid #e0c6a1;
+  border-inline-start:3px solid #b5784a;
+  border-radius:6px;
+  background:#f2dfc2a3;
+}
+.paper-guide .route-source figcaption{
+  display:grid;
+  gap:3px;
+  color:#86502f;
+}
+.route-evidence-title{
+  display:inline-flex;
+  align-items:center;
+  gap:7px;
+  font:700 13px/1.35 var(--font-body);
+}
+.route-evidence-title .folio-icon{width:16px;height:16px}
+.paper-guide .route-source figcaption small{
+  color:#826a54;
+  font:500 11px/1.4 var(--font-body);
+}
+.paper-guide .route-source blockquote{
+  margin:7px 0 0;
+  color:var(--ink-body);
+  font:500 14px/1.65 var(--font-body);
+}
+.paper-guide .route-source .folio-link{
+  display:inline-flex;
+  align-items:center;
+  gap:5px;
+  min-height:32px;
+  margin-top:5px;
+  padding:2px 0;
+  color:#8c4d2f;
+  font-size:12px;
+}
+.paper-guide .route-example{
+  margin-top:13px;
+  padding:10px 12px;
+  border-radius:5px;
+  background:#f1dfc5;
+  font:500 13px/1.6 var(--font-body);
+}
+.paper-guide .paper-actions{
+  margin-top:16px;
+  padding-top:11px;
+}
+@media(max-width:800px){
+  .folio-para-wrap .folio-anchor{padding:11px 13px 9px}
+  .folio-anchor-action{min-height:48px;padding-inline:13px;font-size:13px}
+  .route-sheet{gap:9px}
+  .route-sheet>h2{font-size:23px}
+  .route-intro{font-size:13px}
+  .route-source-origin blockquote{font-size:13px}
+  .route-choices button.route-choice{grid-template-columns:29px minmax(0,1fr) 19px;min-height:66px;padding:10px;gap:8px}
+  .route-choice-icon{width:28px;height:28px}
+  .route-choice-icon .folio-icon{width:22px;height:22px}
+  .route-choice-copy small{font-size:12px}
+  .route-choice-actions .route-primary{width:100%}
+  .paper-guide .route-lead h2{font-size:25px}
+  .paper-guide .route-lead>p:last-child{font-size:16px}
+}
+@media(prefers-reduced-motion:reduce){
+  .folio-anchor-action,.route-choices button.route-choice{transition:none}
+}

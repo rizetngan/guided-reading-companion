@@ -57,7 +57,7 @@
     notePaths: saved.notePaths || {},
     trail: Array.isArray(saved.trail) ? saved.trail : [],
     leafKey: saved.guidePath?.open&&saved.passageId==='p1'?'p0':typeof saved.leafKey==='string'?saved.leafKey:null,
-    folio: { resume:saved.guidePath?.resume, first:saved.guidePath?.first || null, second:saved.guidePath?.second || null, intent:['example','text'].includes(saved.guidePath?.intent)?saved.guidePath.intent:null, edit:false, draft:'' },
+    folio: { resume:saved.guidePath?.resume, first:saved.guidePath?.first || null, second:saved.guidePath?.second || null, intent:['example','text'].includes(saved.guidePath?.intent)?saved.guidePath.intent:null, pendingFirst:null, pendingSecond:null, edit:false, draft:'' },
     toast: '',
   };
 
@@ -200,19 +200,19 @@
   const F=k=>words[k][state.lang==='zh'?0:1];
   const chapter=p=>(state.lang==='zh'?['第一章','第二章','第三章']:['Chapter I','Chapter II','Chapter III'])[p.chapterIndex];
   const source=p=>F('source')+(state.lang==='zh'?`${chapter(p)}《${L(p.chapterTitle)}》 · ${L(p.title)} §1`:`${chapter(p)} · ${L(p.chapterTitle)} / ${L(p.title)} §1`);
-  const marks={down:'m6 9 6 6 6-6',up:'m6 15 6-6 6 6',bookmark:'M6 4h12v17l-6-4-6 4z',dots:'M5 12h.01m6.99 0h.01m6.99 0h.01',eye:'M2 12s4-6 10-6 10 6 10 6-4 6-10 6S2 12 2 12zM15 12a3 3 0 11-6 0 3 3 0 016 0z',bubble:'M5 17a8 8 0 1 1 4 2l-5 2z',nib:'m12 4 6 6-3 7-9 3 3-9zm0 8-6 8M3 21h17',note:'M5 3h14v18H5zM8 7h8m-8 4h8m-8 4h5',twig:'M5 21 18 6M9 17c-1-4-4-5-4-5 0 4 1 6 4 5Zm4-5c-1-4 0-6 1-7 2 2 1 5-1 7Zm2 1c3-1 5-1 7-4-4 0-7 1-7 4Z',arrow:'M3 12h17m-6-6 6 6-6 6',plus:'M6 12h12m-6-6v12',minus:'M6 12h12'};
+  const marks={down:'m6 9 6 6 6-6',up:'m6 15 6-6 6 6',bookmark:'M6 4h12v17l-6-4-6 4z',dots:'M5 12h.01m6.99 0h.01m6.99 0h.01',eye:'M2 12s4-6 10-6 10 6 10 6-4 6-10 6S2 12 2 12zM15 12a3 3 0 11-6 0 3 3 0 016 0z',bubble:'M5 17a8 8 0 1 1 4 2l-5 2z',nib:'m12 4 6 6-3 7-9 3 3-9zm0 8-6 8M3 21h17',note:'M5 3h14v18H5zM8 7h8m-8 4h8m-8 4h5',twig:'M5 21 18 6M9 17c-1-4-4-5-4-5 0 4 1 6 4 5Zm4-5c-1-4 0-6 1-7 2 2 1 5-1 7Zm2 1c3-1 5-1 7-4-4 0-7 1-7 4Z',arrow:'M3 12h17m-6-6 6 6-6 6',plus:'M6 12h12m-6-6v12',minus:'M6 12h12',x:'M18 6 6 18M6 6l12 12'};
   const icon=k=>`<svg class="folio-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="${marks[k]}"/></svg>`;
   const copy = {
     zh:{
-      start:'开始引导阅读',resume:'继续上次探索', pick1:'你想先从哪一边理解这句话？', pick2:'接下来想沿着哪条线索读？',
+      start:'开始引导阅读',resume:'继续上次探索', pick1:'你想先从哪个角度进入这段原文？', pick2:'接下来想沿着哪条线索读？',
       round1:'第一轮 · 选择观察角度',round2:'第二轮 · 顺着线索读', original:'书中原文', guide:'引导阅读', example:'假设情境',
-      continue:'继续探索', change1:'改选第一轮',change2:'改选第二轮',back:'回到原文', finish:'结束本次探索', toSource:'查看这段原文',
+      continue:'继续下一步', change1:'改选第一轮',change2:'改选第二轮',back:'回到原文', finish:'结束本次探索', toSource:'查看这段原文',
       complete:'这次，你读到了这里。', trail:'本次阅读路径', savedTrail:'已完成的阅读路径', source:'出处：', note:'把这次阅读记入手记', changeConfirm:'改选后将重新展开两轮阅读，已经保存的手记不会删除。'
     },
     en:{
-      start:'Begin guided reading',resume:'Resume exploration', pick1:'How would you like to read this sentence first?',pick2:'Which thread would you like to follow?',
-      round1:'Round one · Choose a lens',round2:'Round two · Follow a thread',original:'Original text',guide:'Guided reading',example:'Hypothetical example',
-      continue:'Continue exploring',change1:'Change first choice',change2:'Change second choice',back:'Return to the text',finish:'Finish this exploration',toSource:'Read this passage at its source',
+      start:'Begin guided reading',resume:'Resume exploration', pick1:'Which angle would you like to use to enter this passage?',pick2:'Which thread would you like to follow next?',
+      round1:'Round one · Choose a reading lens',round2:'Round two · Follow a thread',original:'Original text',guide:'Guided reading',example:'Hypothetical example',
+      continue:'Continue to the next step',change1:'Change first choice',change2:'Change second choice',back:'Return to the text',finish:'Finish this exploration',toSource:'Read this passage at its source',
       complete:'Here is where this reading took you.',trail:'Your reading path',savedTrail:'Completed reading paths',source:'Source: ',note:'Add this reading to the journal',changeConfirm:'Change the direction to start these two rounds again. Saved notes will stay.'
     }
   };
@@ -289,12 +289,16 @@
     return node.refs.map(([id,idx,focus])=>{
       const p=getPassage(id);
       return `<figure class="route-source" data-source-key="${id}:${idx}">
-        <figcaption><b>${R('original')}</b> · ${escHtml(chapter(p))}《${escHtml(L(p.chapterTitle))}》 · ${escHtml(L(p.title))} §${idx+1}</figcaption>
+        <figcaption>
+          <span class="route-evidence-title">${icon('note')} ${simName('原文依据','Original text evidence')}</span>
+          <small>${escHtml(chapter(p))}《${escHtml(L(p.chapterTitle))}》 · ${escHtml(L(p.title))} §${idx+1}</small>
+        </figcaption>
         <blockquote>${refText(id,idx,focus)}</blockquote>
         <button type="button" class="folio-link" data-jump-passage="${id}" data-route-source="${idx}">${R('toSource')} ${icon('arrow')}</button>
       </figure>`;
     }).join('');
   }
+
   const simGuide = {
     fact:{
       default:{k:'verify',why:T('你先选了观察事实。先练习怎样说得可核对，再回头看解释的作用。','You chose to observe the facts. First try making a statement that can be checked; then consider what an interpretation adds.')},
@@ -323,24 +327,33 @@
   function choiceSheet(round){
     const p=getPassage('p1'), f=state.folio;
     const items=round===1?routes:routes[f.first].next;
+    const selected=round===1?f.pendingFirst:f.pendingSecond;
+    const choiceIcon=(key)=>key==='fact'?'eye':key==='meaning'?'bubble':key==='verify'?'note':key==='first'?'twig':'bubble';
+    const intro=round===1?simName('先选一个阅读角度，再沿着原文展开。','Choose a reading lens, then follow it through the original text.'):'';
     return `<div class="route-sheet">
       <p class="route-kicker">${round===1?R('round1'):R('round2')}</p>
       <h2 id="routeQuestion" tabindex="-1">${R(round===1?'pick1':'pick2')}</h2>
+      ${intro?`<p class="route-intro">${intro}</p>`:''}
       <figure class="route-source route-source-origin">
         <figcaption><b>${R('original')}</b> · ${escHtml(chapter(p))}《${escHtml(L(p.chapterTitle))}》 · ${escHtml(L(p.title))} §01</figcaption>
         <blockquote>${escHtml(L(p.paragraphs[0]))}</blockquote>
       </figure>
-      ${round===2?`<p class="route-current">${R('trail')} · ${escHtml(L(routes[f.first].label))}</p>`:''}
-      ${round===1&&f.first?`<p class="route-current">${R('changeConfirm')}</p>`:''}
-      ${round===2?renderSimulation(f):''}
-      <div class="route-choices">
-        ${Object.entries(items).map(([k,x],i)=>`<button type="button" data-guide-choice="${k}">
-          <span class="route-choice-index">0${i+1}</span><span><b>${escHtml(L(x.label))}</b>${round===2&&recommend(f.first,f.intent).k===k?`<em>${simName('建议方向','Suggested')}</em>`:''}<small>${escHtml(L(x.prompt))}</small></span>${icon('arrow')}
+      ${round===2?`<p class="route-current route-path-chip">${R('trail')} · ${escHtml(L(routes[f.first].label))}</p>`:''}
+      <div class="route-choices" role="group" aria-label="${round===1?simName('阅读角度','Reading lens'):simName('深入方向','Next reading thread')}">
+        ${Object.entries(items).map(([k,x])=>`<button type="button" class="route-choice${selected===k?' is-selected':''}" data-guide-choice="${k}" aria-pressed="${selected===k}">
+          <span class="route-choice-icon">${icon(choiceIcon(k))}</span>
+          <span class="route-choice-copy"><b>${escHtml(L(x.label))}</b><small>${escHtml(L(x.prompt))}</small></span>
+          <span class="route-choice-radio" aria-hidden="true"></span>
         </button>`).join('')}
       </div>
-      ${f.first?`<div class="paper-actions"><button type="button" class="folio-link" data-guide-view="${round===1&&f.second?'guide2':'guide1'}">${simName('返回导读','Back to the guide')}</button></div>`:''}
+      ${round===2?renderSimulation(f):''}
+      <footer class="paper-actions route-choice-actions">
+        <button type="button" class="folio-secondary route-primary" data-guide-confirm="${round}" ${selected?'':'disabled'}>${round===1?simName('确定选择并继续','Confirm and continue'):simName('确定方向并继续','Confirm direction and continue')} ${icon('arrow')}</button>
+        ${f.first?`<button type="button" class="folio-link" data-guide-view="${f.second?'guide2':'guide1'}">${simName('返回导读','Back to the guide')}</button>`:''}
+      </footer>
     </div>`;
   }
+
   function folioNoteForm(f){
     return `<form class="folio-edit" id="folioEdit"><label for="folioDraft">${F('prompt')}</label><textarea id="folioDraft" maxlength="1000" required>${escHtml(f.draft)}</textarea><button type="submit" class="folio-secondary">${F('save')}</button><button type="button" class="folio-link" data-act="folio-cancel">${F('cancel')}</button></form>`;
   }
@@ -349,8 +362,9 @@
     if(!first)return '';
     const section=(node,n)=>`<section class="route-reading" id="guideReading${n}" tabindex="-1" aria-labelledby="guideHeading${n}">
       <div class="route-lead">
-        ${n===1?`<img src="assets/engraving/watch.webp" width="138" height="120" alt="">`:icon('nib')}
-        <div><p class="route-kicker">${R('guide')} · 0${n} / 02 · ${escHtml(L(node.label))}</p><h2 id="guideHeading${n}" tabindex="-1">${escHtml(L(node.head))}</h2><p>${escHtml(L(node.text))}</p></div>
+        <p class="route-kicker">${simName(n===1?'第一轮导读':'第二轮导读',n===1?'Round-one guide':'Round-two guide')} · ${escHtml(L(node.label))}</p>
+        <h2 id="guideHeading${n}" tabindex="-1">${escHtml(L(node.head))}</h2>
+        <p>${escHtml(L(node.text))}</p>
       </div>
       ${node.example?`<aside class="route-example"><b>${R('example')}</b> · ${escHtml(L(node.example))}</aside>`:''}
       ${evidence(node)}
@@ -361,7 +375,7 @@
       <footer class="paper-actions">
         <button type="button" class="folio-link" data-guide-view="${final?'choice2':'choice1'}">${final?R('change2'):R('change1')}</button>
         ${final?`<button type="button" class="folio-link" data-act="folio-edit">${R('note')}</button>`:''}
-        <button type="button" class="folio-secondary route-primary" ${final?'data-act="close-drawer"':'data-guide-view="choice2"'}>${final?simName('回到书页','Back to reading'):R('continue')} ${icon('arrow')}</button>
+        <button type="button" class="folio-secondary route-primary" ${final?'data-act="close-drawer"':'data-guide-view="choice2"'}>${final?simName('返回书页','Back to the book'):R('continue')} ${icon('arrow')}</button>
       </footer>
     </div>`;
   }
@@ -843,9 +857,14 @@
                 const isSel = state.selectedParaIdx === idx;
                 const isPulse = state.pulseParaIdx === idx;
                 return `
-                  <div class="grc-para-wrap${isSel ? ' is-selected' : ''}${isPulse ? ' is-pulsing' : ''}" data-para-wrap="${idx}" data-leaf-key="p${idx}">
-                    ${isFolio?`<button type="button" class="grc-para-toggle folio-guide-trigger" id="guideEntry" data-act="folio-open" aria-haspopup="dialog" aria-label="${state.folio.first?simName('继续阅读引导','Resume reading guide'):simName('打开阅读引导','Open reading guide')}" data-tip="${state.folio.first?simName('继续导读','Resume guide'):simName('阅读引导','Reading guide')}">${icon('plus')}</button><button type="button" class="grc-para-toggle folio-sr-para" data-para-toggle="${idx}" aria-haspopup="dialog" aria-label="${t('revealNote').replace('{n}', idx + 1)}"><span aria-hidden="true">${icon('plus')}</span></button>`:`<button type="button" class="grc-para-toggle" data-para-toggle="${idx}" aria-haspopup="dialog" aria-label="${t('revealNote').replace('{n}', idx + 1)}" data-tip="${t('openPara')}"><span aria-hidden="true">${icon('plus')}</span></button>`}
-                    ${isFolio?`<p class="grc-para folio-anchor" id="folioAnchor">${escHtml(L(para))}</p>`:`<p class="grc-para" data-para-idx="${idx}">${highlightConcepts(L(para))}</p>`}
+                  <div class="grc-para-wrap${isFolio ? ' folio-para-wrap' : ''}${isSel ? ' is-selected' : ''}${isPulse ? ' is-pulsing' : ''}" data-para-wrap="${idx}" data-leaf-key="p${idx}">
+                    ${isFolio?`<button type="button" class="grc-para-toggle folio-sr-para" data-para-toggle="${idx}" aria-haspopup="dialog" aria-label="${t('revealNote').replace('{n}', idx + 1)}"><span aria-hidden="true">${icon('plus')}</span></button>`:`<button type="button" class="grc-para-toggle" data-para-toggle="${idx}" aria-haspopup="dialog" aria-label="${t('revealNote').replace('{n}', idx + 1)}" data-tip="${t('openPara')}"><span aria-hidden="true">${icon('plus')}</span></button>`}
+                    ${isFolio?`<div class="folio-anchor-card">
+                      <p class="grc-para folio-anchor" id="folioAnchor">${escHtml(L(para))}</p>
+                      <button type="button" class="folio-anchor-action" data-act="folio-open" aria-haspopup="dialog" aria-label="${state.folio.first?simName('继续这段引导阅读','Resume guided reading for this passage'):simName('从这段开始引导阅读','Start guided reading from this passage')}">
+                        <span class="folio-anchor-action-label">${icon('note')} ${state.folio.first?simName('继续这段引导阅读','Resume guided reading'):simName('从这段开始引导阅读','Start guided reading')}</span>${icon('arrow')}
+                      </button>
+                    </div>`:`<p class="grc-para" data-para-idx="${idx}">${highlightConcepts(L(para))}</p>`}
                     ${state.sourceReturn?.target===p.id&&state.sourceReturn.idx===idx?`<button type="button" class="folio-link source-back" data-act="guide-back" aria-haspopup="dialog">${simName('↶ 返回刚才的导读','↶ Back to the guide')}</button>`:''}
                   </div>`;
               }).join('')}
@@ -869,8 +888,8 @@
       ${state.drawer ? `
         <dialog class="grc-drawer paper-dialog${guideDrawer?' route-dialog':''}" data-kind="${state.drawer}" aria-labelledby="${dialogTitle}">
           <div class="grc-drawer-head">
-            <h2 id="grcDrawerHeading">${guideDrawer?R('guide'):state.drawer==='socratic'?simName('想一想','Reflect on this'):state.drawer==='toc'?t('contents'):state.drawer==='menu'?F('more'):state.drawer==='folio-note'?F('note'):state.drawer==='para'?t('paragraphTools'):state.rightTab==='journal'?t('tabJournal'):t('tabEcho')}</h2>
-            <button type="button" class="grc-pill dialog-close" data-act="close-drawer" autofocus>${t('close')}</button>
+            <h2 id="grcDrawerHeading">${guideDrawer?`${R('guide')} ${state.drawer.endsWith('1')?'01':'02'} / 02`:state.drawer==='socratic'?simName('想一想','Reflect on this'):state.drawer==='toc'?t('contents'):state.drawer==='menu'?F('more'):state.drawer==='folio-note'?F('note'):state.drawer==='para'?t('paragraphTools'):state.rightTab==='journal'?t('tabJournal'):t('tabEcho')}</h2>
+            <button type="button" class="grc-pill dialog-close" data-act="close-drawer" aria-label="${t('close')}" title="${t('close')}" autofocus>${icon('x')}</button>
           </div>
           ${state.drawer==='choice1'?choiceSheet(1):state.drawer==='choice2'?choiceSheet(2):state.drawer==='guide1'?exploration(1):state.drawer==='guide2'?exploration(2):state.drawer==='socratic'?inquiryHtml:state.drawer==='toc'?navHtml:state.drawer==='menu'?menuHtml:state.drawer==='folio-note'?folioNoteForm(state.folio):state.drawer==='para'?`<section class="paper-source" aria-label="${R('original')}">
       <div class="paper-section-label"><span>${R('original')}</span><span>§${String(state.selectedParaIdx+1).padStart(2,'0')}</span></div>
@@ -1020,6 +1039,8 @@
     const f=state.folio;
     const focusFor=kind=>kind.startsWith('choice')?'#routeQuestion':'#guideHeading'+kind.at(-1);
     const viewGuide=(kind,button)=>{
+      if(kind==='choice1')f.pendingFirst=f.first||null;
+      if(kind==='choice2')f.pendingSecond=f.second||null;
       if(!state.drawer)openDrawer(kind,describeFocus(button));
       else state.drawer=kind;
       f.resume=kind;saveState();
@@ -1043,8 +1064,20 @@
     }));
     app.querySelectorAll('[data-guide-choice]').forEach(x=>x.addEventListener('click',()=>{
       const round=state.drawer==='choice1'?1:2,key=x.dataset.guideChoice;
-      if(round===1&&f.first!==key){f.first=key;f.second=null;f.intent=null;}
-      else if(round===2){f.second=key;rememberTrail();}
+      if(round===1)f.pendingFirst=key;
+      else f.pendingSecond=key;
+      render('[data-guide-confirm]');
+    }));
+    app.querySelectorAll('[data-guide-confirm]').forEach(x=>x.addEventListener('click',()=>{
+      const round=Number(x.dataset.guideConfirm);
+      const key=round===1?f.pendingFirst:f.pendingSecond;
+      if(!key)return;
+      if(round===1){
+        if(f.first!==key){f.first=key;f.second=null;f.intent=null;f.pendingSecond=null;}
+        f.pendingFirst=null;
+      }else{
+        f.second=key;f.pendingSecond=null;rememberTrail();
+      }
       f.edit=false;
       saveState();
       viewGuide('guide'+round,x);
