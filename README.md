@@ -53,8 +53,8 @@ The goal is deeper understanding — **not a generated action plan or task list*
 
 The screenshot shows the first choice in the running desktop demo. The book stays on a single page on desktop and mobile; turn pages with the buttons or arrow keys.
 
-- Use “Open guide” beside the highlighted sentence to explore. The two choices, guidance, and result share one paper dialog.
-- Paragraph notes, contextual questions, Contents, and Journal open only on request.
+- Use the vermilion plus beside the original paragraph to open the guide. Both rounds, the simulated recommendation, and the result share one paper dialog.
+- Paragraph exploration, concept echoes, reflection prompts, Contents, and Journal open only on request.
 - Save a guide to the Journal, then return to its original paragraph from the saved entry.
 - One contextual question appears at a meaningful point.
 - Two to four choices open different ways to understand the idea.
@@ -99,7 +99,7 @@ Scanned PDF/OCR, social reading, gamification, cross-book synthesis, and task ge
 
 ## What changed: on-demand guidance
 
-In the first sample passage, select how to read the highlighted sentence, read the resulting note and quoted source, then make a second choice. The offline simulated guidance recommends a direction based on your first choice and what you want to read next. You can follow or override it, change either choice, and resume after folding back to the book. The journal saves anchored notes and completed paths; everything runs locally without an AI service.
+In the first sample passage, choose a reading angle for the original text, read the resulting guidance and quoted source, then make a second choice. The offline simulated guidance recommends a direction based on your first choice and what you want to read next. You can follow or override it, change either choice, and resume after folding back to the book. The journal saves anchored notes and completed paths; everything runs locally without an AI service.
 
 ## Run locally
 

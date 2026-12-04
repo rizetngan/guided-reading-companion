@@ -327,3 +327,86 @@ html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
  .grc-para:not(.folio-anchor){padding-bottom:34px}
  .grc-para-toggle:not(.folio-sr-para){min-height:34px}
 }
+
+/* Keep the book text and its actions visually separate. */
+@media(min-width:801px){.leaf-window{margin-inline-start:-44px;padding-inline-start:44px;width:calc(100% + 44px)}}
+.grc-para-wrap{
+ display:grid;grid-template-columns:34px minmax(0,1fr);align-items:start;column-gap:10px;
+ margin-inline-start:-44px;position:relative;
+}
+.grc-para-wrap .grc-para{grid-column:2;min-width:0}
+.grc-para:not(.folio-anchor){padding:0}
+.grc-para-toggle:not(.folio-sr-para){
+ position:relative;inset:auto;grid-column:1;grid-row:1;justify-self:center;align-self:start;
+ display:grid;place-items:center;width:30px;height:30px;min-width:30px;min-height:30px;
+ margin:2px 0 0;padding:0;border:1px solid #c6a47a88;border-radius:50%;
+ background:#f8efe2;color:#874326;box-shadow:0 1px 3px #6f48221a;
+}
+.grc-para-toggle:not(.folio-sr-para) span{display:grid;place-items:center;padding:0;border:0}
+.grc-para-toggle:not(.folio-sr-para) svg{width:15px;height:15px;stroke-width:1.8}
+.grc-para-toggle:not(.folio-sr-para):hover,.grc-para-toggle:not(.folio-sr-para):focus-visible{background:#efddc7;border-color:#a65a36}
+.grc-para-toggle:not(.folio-sr-para)::after{
+ position:absolute;left:calc(100% + 7px);top:50%;transform:translateY(-50%);z-index:5;
+ content:attr(data-tip);padding:5px 8px;border:1px solid #bd956b91;border-radius:4px;
+ background:#f9f0e1;color:#503827;font:600 12px/1.2 var(--font-body);white-space:nowrap;
+ visibility:hidden;opacity:0;pointer-events:none;
+}
+.grc-para-toggle:not(.folio-sr-para):focus-visible::after{visibility:visible;opacity:1}
+@media(hover:hover){.grc-para-toggle:not(.folio-sr-para):hover::after{visibility:visible;opacity:1;transition:opacity 120ms 180ms}}
+.grc-para-toggle.folio-guide-trigger{background:#a65332;border-color:#984a2c;color:#fff7e9;box-shadow:0 0 0 3px #d6a38355}
+.grc-para-toggle.folio-guide-trigger:hover{background:#843d22}
+.folio-anchor{background:none}
+.route-source-origin{margin:0 0 15px;padding:8px 12px 9px;border-inline-start:2px solid #bb9062;background:#fff9ee75}
+.route-source-origin figcaption{color:var(--accent-dark);font:600 12px/1.45 var(--font-body)}
+.route-source-origin blockquote{margin:5px 0 0;color:var(--ink);font:500 15px/1.62 var(--font-body)}
+.paper-section-label{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 7px;color:var(--accent-dark);font:650 11px/1.4 var(--font-body);letter-spacing:.07em}
+.paper-source{margin:0 0 16px;padding:0 0 14px;border-bottom:1px solid var(--brass-line)}
+.paper-excerpt{margin:0;border-inline-start:2px solid #bb9062;padding:8px 12px;background:#fff9ee75;color:var(--ink);font:500 17px/1.68 var(--font-body)}
+.paper-tool-group .grc-action-bar{display:flex;gap:8px;margin:0;padding:0}
+.paper-tool-group .grc-action-btn{min-height:42px;padding:6px 15px;border-radius:4px;background:#fff8ed;border-color:#d1b18a;color:var(--ink)}
+.paper-tool-group .grc-action-btn[aria-pressed=true]{background:#a65332;border-color:#984a2c;color:#fff7e9}
+@media(max-width:800px){
+ .leaf-window{margin-inline:0;padding-inline:0;width:auto}
+ .grc-para-wrap{grid-template-columns:minmax(0,1fr) 34px;column-gap:4px;margin-inline:0}
+ .grc-para-wrap .grc-para{grid-column:1/-1;grid-row:1}
+ .grc-para-toggle:not(.folio-sr-para){grid-column:2;grid-row:2;justify-self:end;width:32px;height:32px;min-width:32px;min-height:32px;margin:3px 0 0}
+ .grc-para-toggle:not(.folio-sr-para)::after{left:auto;right:calc(100% + 7px)}
+ .grc-para:not(.folio-anchor){padding:0}
+ .source-back{grid-column:1/-1;grid-row:3}
+}
+
+/* Phone dialogs behave like native bottom sheets, not centered web modals. */
+@media(max-width:800px){
+ .grc-drawer.paper-dialog{
+  inset:auto 0 0;margin:0;width:100%;max-width:none;
+  max-height:min(88dvh,760px);overflow-y:auto;overscroll-behavior:contain;
+  border:1px solid #c5a57a;border-bottom:0;border-radius:18px 18px 0 0;
+  padding:0 18px max(18px,env(safe-area-inset-bottom));
+  box-shadow:0 -16px 52px #35291835;
+ }
+ .grc-drawer.paper-dialog::before{content:"";display:block;width:36px;height:4px;margin:9px auto 0;border-radius:99px;background:#c4a987}
+ .paper-dialog .grc-drawer-head{padding-top:12px}
+ .paper-dialog[open]{animation:paper-sheet-appear 220ms cubic-bezier(.2,.8,.2,1)}
+ .route-dialog{max-height:min(90dvh,780px)}
+}
+@keyframes paper-sheet-appear{from{opacity:.86;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){.paper-dialog[open]{animation:none}}
+
+/* A single reading surface: only its contents change between guided steps. */
+.route-sheet,.paper-guide{animation:folio-step-in 210ms cubic-bezier(.2,.8,.2,1) both;transform-origin:50% 8%}
+.route-sheet>.route-kicker,.paper-guide .route-kicker{animation:folio-step-rise 240ms 20ms both}
+.route-sheet>h2,.paper-guide .route-lead{animation:folio-step-rise 260ms 35ms both}
+.route-sheet>.route-source-origin,.paper-guide .route-source{animation:folio-step-rise 260ms 55ms both}
+.route-choices button{animation:folio-choice-in 220ms both}
+.route-choices button:nth-child(2){animation-delay:38ms}
+.route-choices button:nth-child(3){animation-delay:68ms}
+.route-ai{animation:folio-step-rise 240ms 45ms both}
+@keyframes folio-step-in{from{opacity:.7;transform:translateY(9px) scale(.992)}to{opacity:1;transform:none}}
+@keyframes folio-step-rise{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
+@keyframes folio-choice-in{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+.paper-source,.paper-tool-group,.grc-inline-note,.grc-echo-list,.grc-journal-box,.paper-inquiry,.folio-edit{animation:folio-step-in 190ms cubic-bezier(.2,.8,.2,1) both}
+@media(prefers-reduced-motion:reduce){.route-sheet,.paper-guide,.route-sheet>*,.paper-guide *,.route-choices button,.route-ai,.paper-source,.paper-tool-group,.grc-inline-note,.grc-echo-list,.grc-journal-box,.paper-inquiry,.folio-edit{animation:none!important}}
+
+/* Keep the sheet's close action reachable while its content scrolls. */
+.paper-dialog .grc-drawer-head{position:sticky;top:0;z-index:6}
+@media(max-width:800px){.paper-dialog .grc-drawer-head{margin-inline:-18px;padding-inline:18px}}
