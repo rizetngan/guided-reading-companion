@@ -56,7 +56,6 @@
     sourceReturn: null,
     notePaths: saved.notePaths || {},
     trail: Array.isArray(saved.trail) ? saved.trail : [],
-    leafKey: saved.guidePath?.open&&saved.passageId==='p1'?'p0':typeof saved.leafKey==='string'?saved.leafKey:null,
     folio: { resume:saved.guidePath?.resume, first:saved.guidePath?.first || null, second:saved.guidePath?.second || null, intent:['example','text'].includes(saved.guidePath?.intent)?saved.guidePath.intent:null, edit:false, draft:'' },
     toast: '',
   };
@@ -88,7 +87,6 @@
       socraticRevealed:state.socraticRevealed,
       notePaths: state.notePaths,
       trail: state.trail,
-      leafKey:state.leafKey,
       guidePath: {resume:state.folio.resume,first:state.folio.first, second:state.folio.second,intent:state.folio.intent},
     });
   }
@@ -308,6 +306,19 @@
     },
   };
   const simName=(zh,en)=>state.lang==='zh'?zh:en;
+  function guideDestination(node) {
+    const refs = Array.isArray(node?.refs) ? node.refs : [];
+    const ref = refs.find(([id]) => id !== 'p1');
+    if (ref) return { id: ref[0], idx: Number.isInteger(ref[1]) ? ref[1] : 0 };
+    const firstIndex = allPassages.findIndex(p => p.id === 'p1');
+    const next = allPassages[firstIndex + 1] || allPassages[0];
+    return { id: next.id, idx: 0 };
+  }
+  function guideProgress() {
+    const labels = state.lang === 'zh' ? ['入口', '选择', '导读', '再选', '结果'] : ['Start', 'Choose', 'Read', 'Refine', 'Result'];
+    const stage = ({ choice1: 1, guide1: 2, choice2: 3, guide2: 4 })[state.drawer] ?? 0;
+    return `<ol class="guide-progress" aria-label="${simName('引导进度','Guide progress')}">${labels.map((label, i) => `<li class="${i < stage ? 'is-done' : i === stage ? 'is-current' : ''}" ${i === stage ? 'aria-current="step"' : ''}><span></span><small>${label}</small></li>`).join('')}</ol>`;
+  }
   function recommend(first,intent){return simGuide[first][intent||'default'];}
   function renderSimulation(f){
     const rec=recommend(f.first,f.intent);
@@ -361,7 +372,7 @@
       <footer class="paper-actions">
         <button type="button" class="folio-link" data-guide-view="${final?'choice2':'choice1'}">${final?R('change2'):R('change1')}</button>
         ${final?`<button type="button" class="folio-link" data-act="folio-edit">${R('note')}</button>`:''}
-        <button type="button" class="folio-secondary route-primary" ${final?'data-act="close-drawer"':'data-guide-view="choice2"'}>${final?simName('回到书页','Back to reading'):R('continue')} ${icon('arrow')}</button>
+        <button type="button" class="folio-secondary route-primary" ${final?'data-guide-continue':'data-guide-view="choice2"'}>${final?simName('继续阅读下一段','Continue to next passage'):R('continue')} ${icon('arrow')}</button>
       </footer>
     </div>`;
   }
@@ -400,30 +411,31 @@
 
   let drawerTrigger = null;
 
-  function goToPassage(id, anchor = null, last = false) {
+  function goToPassage(id, anchor = null) {
     const target = getPassage(id);
     state.passageId = target.id;
     state.visited.add(target.id);
     state.drawer = null;
+    drawerTrigger = null;
     state.folio.edit = false;
     state.selectedParaIdx = anchor;
     state.activeMode = null;
-    state.leafKey = anchor != null ? 'p'+anchor : last ? '$last' : null;
     state.pulseParaIdx = anchor;
     saveState();
     render(null);
     if (anchor !== null) locateParagraph(anchor);
-    else {
-      document.querySelector('.grc-heading')?.focus({ preventScroll: true });
-    }
+    else document.querySelector('.grc-heading')?.focus({ preventScroll: true });
   }
 
   function locateParagraph(idx) {
-    const i=leaves.findIndex(nodes=>nodes.some(n=>n.dataset.leafKey==='p'+idx));
-    if(i>=0)showLeaf(i);
-    const target = document.querySelector(`[data-para-toggle="${idx}"]`);
-    target?.focus({ preventScroll: true });
-
+    const wrap = document.querySelector('[data-para-wrap="' + idx + '"]');
+    if (!wrap || !pageHost) return;
+    const hostRect = pageHost.getBoundingClientRect();
+    const targetRect = wrap.getBoundingClientRect();
+    const top = pageHost.scrollTop + targetRect.top - hostRect.top - Math.max(24, pageHost.clientHeight * 0.28);
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    pageHost.scrollTo({ top: Math.max(0, top), behavior: reduceMotion ? 'auto' : 'smooth' });
+    wrap.querySelector('.grc-para-toggle:not(.folio-sr-para)')?.focus({ preventScroll: true });
   }
 
   function openDrawer(kind, trigger) {
@@ -435,8 +447,9 @@
     const trigger = drawerTrigger;
     state.drawer = drawerTrigger = null;
     render(null);
-    if (trigger) document.querySelector(trigger)?.focus({ preventScroll: true });
-    if (document.activeElement===document.body) document.querySelector('#leafPrimary')?.focus({preventScroll:true});
+    const target = trigger ? document.querySelector(trigger) : null;
+    if (target) target.focus({ preventScroll: true });
+    else document.querySelector('.grc-heading')?.focus({ preventScroll: true });
   }
 
   function savedItemTitle(item) {
@@ -504,180 +517,16 @@
     return `${parent}[${attr.name}="${CSS.escape(attr.value)}"]`;
   }
 
-  let leaves=[], leafIndex=0, pageHost, unitHost, blocks=[], layoutObserver, originals=new Map();
-  const pageStrings=(zh,en)=>state.lang==='zh'?zh:en;
+  let pageHost;
 
-  function prepareLeaves(){
-    pageHost=document.getElementById('leafWindow');
-    const body=pageHost.querySelector('.grc-body');
-    unitHost=pageHost;
-    if(body)body.replaceWith(...body.children);
-    const unitChildren=(node)=>[...node.children];
-    originals=new Map();
-    blocks=unitChildren(unitHost);
-    blocks.forEach((node,i)=>{node.dataset.leafKey ||= 'u'+i;});
-    layoutLeaves();
-    layoutObserver?.disconnect();
-    layoutObserver=new ResizeObserver(()=>scheduleLayout());
-    layoutObserver.observe(pageHost);
+  function prepareLeaves() {
+    pageHost = document.getElementById('leafWindow');
   }
-
-  let waitingLayout=0;
-  function scheduleLayout(){
-    if(waitingLayout)return;
-    waitingLayout=requestAnimationFrame(()=>{
-      waitingLayout=0;
-      if(pageHost?.isConnected)layoutLeaves();
-    });
-  }
-
-  function layoutLeaves(){
-    if(!pageHost?.isConnected)return;
-    const anchor=state.leafKey;
-    const focused=document.activeElement;
-    // Reinsert the original elements on resize. Their links and listeners survive repagination.
-    for(const [target,nodes] of originals)target.replaceChildren(...nodes);
-    unitHost.replaceChildren(...blocks);
-    const limit=pageHost.clientHeight;
-    // Choice dialogs and notes may scroll independently; the bound reading surface never does.
-    const splitOversize=(block)=>{
-      let target=block.matches('p,blockquote')?block:block.querySelector('.grc-para,.grc-lead,blockquote');
-      if(!target)return [block];
-      if(target.id==='folioAnchor'&&target.querySelector('mark'))target=target.querySelector('mark');
-      // Split at rendered line boundaries. Range preserves the original inline text and concept controls.
-      const childNodes=[...target.childNodes];
-      if(!originals.has(target))originals.set(target,childNodes);
-      const textNodes=childNodes.filter(n=>n.nodeType===Node.TEXT_NODE);
-      if(!textNodes.length)return [block];
-      const result=[];
-      let current=block, line=target;
-      const continuation=()=>{
-        const copy=document.createElement(target.matches('mark')?'p':target.tagName.toLowerCase());
-        copy.className=(target.matches('mark')?'grc-para leaf-mark-tail':target.className)+' leaf-continuation';
-        copy.removeAttribute('id');
-        copy.dataset.leafKey=block.dataset.leafKey+'-'+String(result.length);
-        copy.hidden=true;
-        unitHost.append(copy);
-        return copy;
-      };
-      target.replaceChildren();
-      for(const node of childNodes){
-        if(node.nodeType!==Node.TEXT_NODE){
-          line.append(node);
-          if(current.getBoundingClientRect().bottom-unitHost.getBoundingClientRect().top>limit+1 && line.childNodes.length>1){
-            result.push(current); current.hidden=true;
-            current=line=continuation(); current.hidden=false; line.append(node);
-          }
-          continue;
-        }
-        const units=node.textContent.match(state.lang==='zh'?/[^。！？；]+[。！？；]*|[。！？；]+/gu:/\S+\s*|\s+/gu)||[];
-        for(const segment of units){
-          let span=document.createTextNode(segment);
-          line.append(span);
-          if(current.getBoundingClientRect().bottom-unitHost.getBoundingClientRect().top<=limit+1)continue;
-          span.remove();
-          if(line.textContent.trim()){
-            result.push(current);current.hidden=true;
-            current=line=continuation();current.hidden=false;
-          }
-          line.append(span);
-          // An unusually long sentence may itself exceed a tiny or zoomed viewport.
-          if(current.getBoundingClientRect().bottom-unitHost.getBoundingClientRect().top>limit+1){
-            span.remove();
-            for(const glyph of Array.from(segment)){
-              span=document.createTextNode(glyph);line.append(span);
-              if(current.getBoundingClientRect().bottom-unitHost.getBoundingClientRect().top>limit+1 && line.childNodes.length>1){
-                span.remove();result.push(current);current.hidden=true;
-                current=line=continuation();current.hidden=false;line.append(span);
-              }
-            }
-          }
-        }
-      }
-      current.hidden=true;
-      return [...result,current];
-    };
-    // Build pages from measured semantic blocks, without measuring a hidden fallback or shrinking type.
-    blocks.forEach(n=>n.hidden=true);
-    leaves=[];let page=[];
-    const pack=()=>{if(page.length){leaves.push(page);page.forEach(n=>n.hidden=true);page=[];}};
-    const ceiling=()=>[...page,...unitHost.children].filter(n=>!n.hidden).at(-1);
-    const fits=()=>{
-      const last=ceiling();
-      return !last||last.getBoundingClientRect().bottom-unitHost.getBoundingClientRect().top<=limit+1;
-    };
-    for(const block of blocks){
-      block.hidden=false;
-      if(!fits() && page.length){
-        block.hidden=true;pack();block.hidden=false;
-      }
-      if(!fits()){
-        // Pagination can split prose even if its original paragraph is taller than the reading stage.
-        const parts=splitOversize(block);
-        if(parts.length>1){
-          for(const part of parts){part.hidden=false;page=[part];pack();}
-          continue;
-        }
-      }
-      page.push(block);
-      // Let the opening quote breathe, like the first leaf of a printed book.
-      if(state.passageId==='p1' && block.dataset.leafKey==='p0')pack();
-    }
-    pack();
-    const exact=anchor==='$last'?leaves.length-1:leaves.findIndex(nodes=>nodes.some(n=>n.dataset.leafKey===anchor));
-    const original=anchor?.split('-')[0];
-    showLeaf(Math.max(0,exact<0?leaves.findIndex(nodes=>nodes.some(n=>n.dataset.leafKey===original)):exact));
-    if(focused?.isConnected&&focused.closest('#leafWindow')&&!focused.closest('[hidden]'))focused.focus({preventScroll:true});
-  }
-
-  function showLeaf(index){
-    if(!leaves.length)return;
-    leafIndex=index;
-    leaves.forEach((nodes,i)=>nodes.forEach(n=>{n.hidden=i!==index;}));
-    const p=getPassage(state.passageId), last=index===leaves.length-1;
-    const key=leaves[index][0].dataset.leafKey;
-    // Keep stable content anchors when the window changes size.
-    if(!leaves[index].some(n=>n.dataset.leafKey===state.leafKey))state.leafKey=key;
-    const prev=document.getElementById('leafPrev'), next=document.getElementById('leafPrimary');
-    prev.disabled=!index&&!p.globalIndex;
-    next.disabled=last&&p.globalIndex===allPassages.length-1;
-    next.textContent=!last?pageStrings('下一页 ›','Next ›'):pageStrings('下一节 ›','Next passage ›');
-    prev.textContent=pageStrings('‹ 上一页','‹ Previous');
-    document.querySelector('.leaf-count').textContent=String(index+1).padStart(2,'0')+' / '+String(leaves.length).padStart(2,'0');
-    const watch=document.querySelector('.leaf-watch');
-    if(watch){
-      const bottom=leaves[index].at(-1).getBoundingClientRect().bottom;
-      const box=pageHost.getBoundingClientRect();
-      watch.hidden=!leaves[index].some(n=>n.dataset.leafKey==='p0')||box.bottom-bottom<94;
-      if(!watch.hidden)watch.style.top=(bottom-box.top+12)+'px';
-    }
-  }
-
-  function turnLeaf(step){
-    if(state.drawer)return;
-    const next=leafIndex+step;
-    if(next>=0&&next<leaves.length){
-      state.leafKey=leaves[next][0].dataset.leafKey;
-      showLeaf(next);saveState();
-      pageHost.animate([{opacity:.65,transform:'translateX('+(step*5)+'px)'},{opacity:1,transform:'none'}],{duration:window.matchMedia('(prefers-reduced-motion: reduce)').matches?0:165,easing:'ease-out'});
-      if(document.activeElement?.closest('[hidden]')||document.activeElement?.disabled)document.querySelector('#leafPrimary:not(:disabled), #leafPrev:not(:disabled)')?.focus({preventScroll:true});
-      return;
-    }
-    const pass=allPassages[getPassage(state.passageId).globalIndex+step];
-    if(pass)goToPassage(pass.id,null,step<0);
-  }
-
-  document.addEventListener('keydown',e=>{
-    if(state.drawer||e.defaultPrevented||e.altKey||e.metaKey||e.ctrlKey||e.shiftKey||e.target.closest('input,textarea,select,[contenteditable]'))return;
-    if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
-      e.preventDefault();turnLeaf(e.key==='ArrowLeft'?-1:1);
-    }
-  });
-  window.visualViewport?.addEventListener('resize',scheduleLayout);
-  document.fonts?.ready.then(scheduleLayout);
-
   function render(focusSelector = describeFocus(document.activeElement)) {
     const p = getPassage(state.passageId);
+    const app = document.getElementById('app');
+    const previousScrollTop = app.dataset.passageId === p.id ? (app.querySelector('#leafWindow')?.scrollTop || 0) : 0;
+    const nextPassage = allPassages[p.globalIndex + 1] || null;
     const marg = MARGINALIA[p.id] || {};
     const pct = Math.round((state.visited.size / allPassages.length) * 100);
     const pickedIdx = state.socraticPicked[p.id];
@@ -805,7 +654,6 @@
       <button type="button" class="grc-pill" aria-pressed="${state.lineFocus}" data-act="toggle-focus">${t('lineFocus')}</button>
       <button type="button" class="grc-pill" data-act="toggle-lang">${t('langSwitch')}</button>
     </div>`;
-    const app = document.getElementById('app');
     const oldDrawer=app.querySelector('.grc-drawer');
     const drawerScroll = oldDrawer?.dataset.kind===state.drawer?oldDrawer.scrollTop:0;
     const guideDrawer=/^(choice|guide)[12]$/.test(state.drawer||'');
@@ -831,8 +679,8 @@
           </aside>
 
           <article class="grc-sheet${state.lineFocus ? ' is-line-focus' : ''}">
-            <div class="leaf-window" id="leafWindow">
-            <header class="leaf-intro" data-leaf-key="title">
+            <div class="leaf-window" id="leafWindow" role="region" tabindex="0" aria-label="${simName('阅读内容','Reading content')}">
+            <header class="leaf-intro">
               <div class="grc-meta-row">${p.id==='p1'?'1.2':(p.chapterIndex+1)+'.'+(p.localIndex+1)}</div>
               <h1 class="grc-heading" tabindex="-1">${escHtml(L(p.title))}</h1>
               <p class="grc-lead">${escHtml(L(p.lead))}</p>
@@ -843,7 +691,7 @@
                 const isSel = state.selectedParaIdx === idx;
                 const isPulse = state.pulseParaIdx === idx;
                 return `
-                  <div class="grc-para-wrap${isSel ? ' is-selected' : ''}${isPulse ? ' is-pulsing' : ''}" data-para-wrap="${idx}" data-leaf-key="p${idx}">
+                  <div class="grc-para-wrap${isSel ? ' is-selected' : ''}${isPulse ? ' is-pulsing' : ''}" data-para-wrap="${idx}">
                     ${isFolio?`<button type="button" class="grc-para-toggle folio-guide-trigger" id="guideEntry" data-act="folio-open" aria-haspopup="dialog" aria-label="${state.folio.first?simName('继续阅读引导','Resume reading guide'):simName('打开阅读引导','Open reading guide')}" data-tip="${state.folio.first?simName('继续导读','Resume guide'):simName('阅读引导','Reading guide')}">${icon('plus')}</button><button type="button" class="grc-para-toggle folio-sr-para" data-para-toggle="${idx}" aria-haspopup="dialog" aria-label="${t('revealNote').replace('{n}', idx + 1)}"><span aria-hidden="true">${icon('plus')}</span></button>`:`<button type="button" class="grc-para-toggle" data-para-toggle="${idx}" aria-haspopup="dialog" aria-label="${t('revealNote').replace('{n}', idx + 1)}" data-tip="${t('openPara')}"><span aria-hidden="true">${icon('plus')}</span></button>`}
                     ${isFolio?`<p class="grc-para folio-anchor" id="folioAnchor">${escHtml(L(para))}</p>`:`<p class="grc-para" data-para-idx="${idx}">${highlightConcepts(L(para))}</p>`}
                     ${state.sourceReturn?.target===p.id&&state.sourceReturn.idx===idx?`<button type="button" class="folio-link source-back" data-act="guide-back" aria-haspopup="dialog">${simName('↶ 返回刚才的导读','↶ Back to the guide')}</button>`:''}
@@ -852,15 +700,17 @@
             </div>
 
             <blockquote class="grc-quote">${escHtml(L(p.quote))}</blockquote>
-
             ${p.id==='p1'?'':`<button type="button" class="folio-link leaf-inquiry" data-act="socratic" aria-haspopup="dialog">${icon('plus')} ${simName('想一想','Reflect on this')}</button>`}
+            ${nextPassage ? `
+              <section class="reading-next" aria-label="${simName('下一段阅读','Next passage')}">
+                <span class="reading-next-kicker">${simName('继续阅读','CONTINUE READING')} · ${String(nextPassage.globalIndex + 1).padStart(2, '0')}</span>
+                <button type="button" class="reading-next-link" data-nav-passage="${nextPassage.id}" aria-label="${simName('继续阅读下一段：','Continue reading: ')}${escHtml(L(nextPassage.title))}">
+                  <span class="reading-next-copy"><strong>${escHtml(L(nextPassage.title))}</strong><small>${escHtml(L(nextPassage.lead))}</small></span>
+                  <span class="reading-next-arrow">${icon('arrow')}</span>
+                </button>
+              </section>` : ''}
             </div>
             ${p.id==='p1'?`<figure class="leaf-watch" aria-hidden="true"><img src="assets/engraving/watch.webp" width="138" height="120" alt=""></figure>`:''}
-            <footer class="grc-sheet-foot leaf-footer">
-              <button type="button" class="grc-nav-btn" id="leafPrev">${simName('‹ 上一页','‹ Previous')}</button>
-              <span class="leaf-count" aria-live="polite"></span>
-              <button type="button" class="grc-nav-btn" id="leafPrimary"></button>
-            </footer>
           </article>
 
           <div class="folio-hill" aria-hidden="true"></div>
@@ -872,6 +722,7 @@
             <h2 id="grcDrawerHeading">${guideDrawer?R('guide'):state.drawer==='socratic'?simName('想一想','Reflect on this'):state.drawer==='toc'?t('contents'):state.drawer==='menu'?F('more'):state.drawer==='folio-note'?F('note'):state.drawer==='para'?t('paragraphTools'):state.rightTab==='journal'?t('tabJournal'):t('tabEcho')}</h2>
             <button type="button" class="grc-pill dialog-close" data-act="close-drawer" autofocus>${t('close')}</button>
           </div>
+          ${guideDrawer ? guideProgress() : ''}
           ${state.drawer==='choice1'?choiceSheet(1):state.drawer==='choice2'?choiceSheet(2):state.drawer==='guide1'?exploration(1):state.drawer==='guide2'?exploration(2):state.drawer==='socratic'?inquiryHtml:state.drawer==='toc'?navHtml:state.drawer==='menu'?menuHtml:state.drawer==='folio-note'?folioNoteForm(state.folio):state.drawer==='para'?`<section class="paper-source" aria-label="${R('original')}">
       <div class="paper-section-label"><span>${R('original')}</span><span>§${String(state.selectedParaIdx+1).padStart(2,'0')}</span></div>
       <blockquote class="paper-excerpt">${escHtml(L(p.paragraphs[state.selectedParaIdx]))}</blockquote>
@@ -890,18 +741,25 @@
       // Keep the same open native dialog while swapping panels. The paper backdrop never flashes.
       const view=document.createElement('template');view.innerHTML=html;
       const current=view.content.querySelector('.paper-dialog');
+      const nextShell=view.content.querySelector('.grc-shell');
+      const nextStatus=view.content.querySelector('#grcStatus');
       const keeper=oldDrawer;
       keeper.dataset.kind=current.dataset.kind;
       keeper.className=current.className;
       keeper.setAttribute('aria-labelledby',current.getAttribute('aria-labelledby'));
       keeper.replaceChildren(...current.childNodes);
-      app.querySelector('.grc-shell').replaceWith(view.content.querySelector('.grc-shell'));
-      app.querySelector('#grcStatus').replaceWith(view.content.querySelector('#grcStatus'));
+      current.replaceWith(keeper);
+      app.querySelector('.grc-shell').replaceWith(nextShell);
+      nextShell.after(keeper);
+      app.querySelector('#grcStatus').replaceWith(nextStatus);
     }else app.innerHTML=html;
+    app.dataset.passageId = p.id;
     prepareLeaves();
+    const scrollBehavior = pageHost.style.scrollBehavior;
+    pageHost.style.scrollBehavior = 'auto';
+    pageHost.scrollTop = previousScrollTop;
+    pageHost.style.scrollBehavior = scrollBehavior;
     bindEvents();
-    document.getElementById('leafPrev').onclick=()=>turnLeaf(-1);
-    document.getElementById('leafPrimary').onclick=()=>turnLeaf(1);
     const drawer = app.querySelector('.grc-drawer');
     if (drawer) {
       if(!drawer.open)drawer.showModal();
@@ -914,7 +772,7 @@
     const app = document.getElementById('app');
 
     app.querySelectorAll('[data-nav-passage]').forEach((el) => {
-      el.addEventListener('click', () => goToPassage(el.dataset.navPassage));
+      el.addEventListener('click', () => { state.sourceReturn = null; goToPassage(el.dataset.navPassage); });
     });
     app.querySelectorAll('[data-jump-passage]').forEach((el) => {
       el.addEventListener('click', () => {
@@ -1049,6 +907,7 @@
       saveState();
       viewGuide('guide'+round,x);
     }));
+    app.querySelector('[data-guide-continue]')?.addEventListener('click',()=>{rememberTrail();const destination=guideDestination(routes[f.first]?.next?.[f.second]);state.sourceReturn=null;goToPassage(destination.id,destination.idx);});
     bind('folio-finish',()=>{rememberTrail();f.first=f.second=f.intent=f.resume=null;state.sourceReturn=null;saveState();closeDrawer();});
     bind('folio-echo',e=>{state.rightTab='echo';openDrawer('notes',describeFocus(e.currentTarget));render('.grc-drawer [data-act=close-drawer]');});
     bind('para-inspect',e=>{openDrawer('para',describeFocus(e.currentTarget));render('.grc-drawer [data-margin-mode]');});
